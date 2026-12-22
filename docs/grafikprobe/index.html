@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="de-CH"><head><meta charset="utf-8"><title>Losland Grafikprobe</title>
+<meta name="claude:search" content="Bewegte 3D-Grafikprobe für das Kinder-Abenteuerspiel Losland: Velofahrt durch die Hafenstadt, Skiabfahrt mit Gondelbahn, Schlauchboot in einer griechischen Bucht und Helikopterflug über die Insel. Ziehen dreht die Ansicht, Knöpfe wechseln die Welt. Noch kein Spiel, nur die Grafik.">
+<meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{height:100%}body{margin:0;overflow:hidden;background:#7fb4d6;color:#fff;font:700 16px/1.4 Nunito,Verdana,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#laden{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0f5963;z-index:2;padding:16px}#laden[hidden]{display:none}h1{font-size:28px;margin:0 0 6px}p{margin:0}
+nav{position:fixed;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:22px;background:#0b3a42;color:#fff;font:inherit;cursor:pointer}button:hover,button[aria-pressed=true]{background:#c8321f}button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<canvas id="bild" aria-label="3D-Ansicht der gewählten Welt"></canvas>
+<div id="laden"><div><h1>Losland wird gebaut</h1><p id="stand">Die Welt entsteht direkt auf deinem Gerät. Das dauert einen Moment.</p></div></div>
+<nav aria-label="Welt wählen"><button data-welt="stadt" aria-pressed="true">Stadt</button><button data-welt="schnee" aria-pressed="false">Skiberg</button><button data-welt="bucht" aria-pressed="false">Bucht</button><button data-welt="flug" aria-pressed="false">Helikopter</button></nav>
+<script>addEventListener('error',function(e){var s=document.getElementById('stand');if(s)s.textContent='Die 3D-Ansicht konnte hier nicht starten: '+(e.message||'eine Datei fehlt')},true)</script>
+<script type="module" src="szene.js"></script></body></html>

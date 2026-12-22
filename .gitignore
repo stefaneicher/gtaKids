@@ -1,0 +1,6 @@
+node_modules/
+package-lock.json
+bilder/
+android/.gradle/
+android/**/build/
+android/local.properties

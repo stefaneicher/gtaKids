@@ -1,98 +1,86 @@
 <!DOCTYPE html>
 <html lang="de-CH"><head><meta charset="utf-8">
-<title>Schnabel &amp; Speichen: Storydesign</title>
-<meta name="claude:search" content="Illustriertes Storydesign für ein Open-World-Kinderspiel: Pelikan Pola fährt Velo durch die Hafenstadt Klimperhafen und holt verschwundene Geräusche zurück. Enthält Geschichte, Figuren, Karte, Spielszene, Missionen, Bildsprache, Technikplan und offene Entscheidungen. Auch: Game Design Document, Spielkonzept.">
+<title>Losland: Storydesign</title>
+<meta name="claude:search" content="Illustriertes Storydesign für Losland, ein Open-World-Abenteuerspiel für Kinder von 8 bis 10 Jahren auf Tablet und Handy. Eine selbst gestaltete Person erkundet Stadt, Skiberg, griechische Bucht und Himmel. Mit 3D-Bildern, Geschichte, Orten, Fahrzeugen, Missionen, Bildsprache, Android-Plan und offenen Entscheidungen. Auch: Game Design Document, Spielkonzept.">
 <meta name="viewport" content="width=device-width">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Nunito+Sans:wght@400;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b2f36);--ink:light-dark(#17343a,#eaf6f3);--teal:light-dark(#0f6d78,#0f5963);--hot:light-dark(#c9301d,#ff9c86);--sun:light-dark(#ffd23f,#8a6a00);--line:light-dark(#cfe0e0,#2a5a62)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a2233);--ink:light-dark(#12293a,#e9f3f8);--sea:light-dark(#0b5d86,#0a4a6b);--snow:light-dark(#e3f1fb,#12344a);--line:light-dark(#c9dce8,#28506a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,Verdana,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
-h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4.5vw,42px)}h3{font-size:22px}
-p{margin:0 0 1em;max-width:68ch}img{display:block;width:100%;height:auto}
-section,header>div,nav{padding:clamp(32px,5vw,64px) max(5vw,16px)}
-section>*,header>div>*{max-width:1240px;margin-inline:auto}section>p{margin-inline:auto}
-header>div{background:var(--teal);color:#fff}header p{font-size:19px;max-width:1240px}
-nav{display:flex;gap:22px;overflow-x:auto;padding-block:0;border-bottom:2px solid var(--line)}nav a{flex:none;padding:12px 0;color:inherit;font-weight:800;text-decoration-color:var(--hot);text-underline-offset:5px}
-.g{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
-.f{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}.f img{border-radius:20px;margin-bottom:14px}
-@media(min-width:900px){.f{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}#stadt .g,#technik .g{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.sun{background:var(--sun)}.teal{background:var(--teal);color:#fff}
-.pic{border-radius:20px;margin-bottom:28px}section>p.wide,.wide{max-width:1240px}
-ol{padding-left:1.4em}li{margin-bottom:.6em}
-table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:2px solid var(--line)}th{font-weight:800}td:first-child{font-weight:800}
-q,em{font-style:italic}a:focus-visible{outline:3px solid var(--hot)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,"Trebuchet MS",sans-serif;line-height:1.08;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,52px)}h2{font-size:clamp(28px,4.4vw,42px)}h3{font-size:22px}
+p{margin:0 0 1em;max-width:68ch}img{display:block;width:100%;height:auto}a{color:inherit;text-underline-offset:4px}
+section,header>div{padding:clamp(32px,5vw,64px) max(5vw,16px)}section>*,header>div>*,.welt div>*{max-width:1240px;margin-inline:auto}
+header>div,.sea{background:var(--sea);color:#fff}header p{font-size:19px}.snow{background:var(--snow)}
+nav{display:flex;gap:22px;overflow-x:auto;padding-inline:max(5vw,16px);border-bottom:2px solid var(--line)}nav a{flex:none;padding:12px 0;font-weight:800}
+.g{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
+.welt{padding:0}.welt>*{max-width:none}.welt>div{padding:clamp(28px,4vw,52px) max(5vw,16px)}
+ol{padding-left:1.4em;margin-block:0}li{margin-bottom:.55em}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:2px solid var(--line)}td:first-child{font-weight:800}
+.knopf{display:inline-block;background:#c8321f;color:#fff;font-weight:800;padding:12px 24px;border-radius:26px;text-decoration:none}a:focus-visible{outline:3px solid #ffd35a;outline-offset:3px}
+@media(max-width:600px){thead{display:none}tr{display:block;padding:12px 0;border-bottom:2px solid var(--line)}td{display:block;border:0;padding:2px 0}td:nth-child(3)::before{content:"Alternative: ";font-weight:800}}
 </style></head><body>
-<header><img src="titelbild.svg" alt="Pelikan Pola fährt bei Sonnenaufgang auf dem roten Velo über den Quai">
-<div><h1>Schnabel &amp; Speichen</h1>
-<p>Ein Open-World-Spiel für Kinder ab etwa 6 Jahren. Über Nacht sind in Klimperhafen alle Geräusche verschwunden. Pelikan Pola steigt aufs Velo und holt sie zurück, Glas für Glas, quer durch eine frei befahrbare Stadt.</p>
-<p><strong>Entwurf zum Review.</strong> Noch ist nichts programmiert. Am Schluss stehen fünf Entscheidungen, die ich von dir brauche.</p></div></header>
-<nav aria-label="Abschnitte"><a href="#story">Story</a><a href="#figuren">Figuren</a><a href="#stadt">Stadt</a><a href="#spiel">Spiel</a><a href="#missionen">Missionen</a><a href="#bild">Bildsprache</a><a href="#technik">Technik</a><a href="#entscheiden">Entscheiden</a></nav>
-
-<section id="story"><h2>Der Dieb ist nicht böse, er ist müde</h2>
-<div class="g"><div><h3>Akt 1: Die stumme Stadt</h3><p>Pola ist Velokurierin. Eines Morgens drückt sie auf ihre Klingel, und es kommt nichts. Auch die Turmglocke schweigt, der Glacewagen bimmelt nicht, die Möwen klappen nur noch den Schnabel auf. Weil niemand mehr hupen oder klingeln kann, steht der Verkehr kreuz und quer. In einem Gully findet Pola ein leuchtendes Einmachglas. Darin zappelt ihr eigenes <em>Pling</em>.</p></div>
-<div><h3>Akt 2: Die Spur der Gläser</h3><p>Mit Mechanikerin Ritzel folgt Pola der Spur durch alle Quartiere. Jedes geöffnete Glas gibt der Stadt einen Klang zurück. Wachtmeister Balduin hält ausgerechnet Pola für die Diebin, schliesslich ist ihr Korb voller Gläser. Auf jedem Deckel klebt ein Zettel in winziger Schrift: <q>Bitte leise.</q></p></div>
-<div><h3>Akt 3: Sieben Monate Schlaf</h3><p>In der Sternwarte wohnt Herr Dusel, ein Siebenschläfer. Er müsste sieben Monate schlafen und hat seit Wochen kein Auge zugetan. Sein Geräuschfänger läuft inzwischen von allein und saugt nun auch Lachen und Musik ein. Pola und Dusel stoppen ihn gemeinsam. Danach baut die ganze Stadt ihm ein ruhiges Zuhause.</p></div></div>
-<p class="wide"><strong>Worum es eigentlich geht:</strong> Laut und leise brauchen beide ihren Platz. Pola gewinnt, weil sie nachfragt, nicht weil sie jemanden besiegt.</p></section>
-
-<section id="figuren" class="sun"><h2>Fünf Figuren tragen die Geschichte</h2><div class="g f">
-<div><img src="figur-pola.svg" alt="Pola, Pelikan mit Helm und rotem Schal"><h3>Pola</h3><p>Mutig, hilfsbereit, etwas zu schnell. Ihr Schnabel ist Gepäckfach, Wasserspritze und Megafon. Isst Pakete nur aus Versehen.</p></div>
-<div><img src="figur-ritzel.svg" alt="Ritzel, Eichhörnchen mit Schweissbrille"><h3>Ritzel</h3><p>Eichhörnchen und Mechanikerin. Baut Fahrzeuge um, vergisst aber, wo sie die Schrauben vergraben hat.</p></div>
-<div><img src="figur-balduin.svg" alt="Balduin, Dachs in Uniform"><h3>Balduin</h3><p>Dachs und Wachtmeister. Streng, fair, leicht ausser Atem. Wer Unordnung macht, bekommt von ihm einen Besen.</p></div>
-<div><img src="figur-dusel.svg" alt="Herr Dusel, Siebenschläfer mit Zipfelmütze"><h3>Herr Dusel</h3><p>Siebenschläfer und Erfinder. Höflich, übermüdet, beschriftet alles. Wird vom Rätsel zum Freund.</p></div>
-<div><img src="figur-frida.svg" alt="Funk-Frida, Möwe mit Kopfhörer"><h3>Funk-Frida</h3><p>Möwe am Mikrofon von Radio Rückenwind. Kommentiert, was du gerade angestellt hast, und gibt Tipps.</p></div></div></section>
-
-<section id="stadt"><h2>Klimperhafen: eine Insel, sieben Gebiete</h2><img class="pic" src="karte.svg" alt="Karte der Insel mit Altstadt, Fischmarkt, Planschküste, Werkhof, Wispelwald, Schlummerberg und Leuchtturm">
-<div class="g">
-<div><h3>Altstadt</h3><p>Schmale Häuser lehnen aneinander wie Bücher. Pfirsich, Senf, Minze. Über allem steht der Turm, in dem die Glocke fehlt.</p></div>
-<div><h3>Fischmarkt</h3><p>Nasses Pflaster spiegelt gestreifte Markisen. Kistenstapel sind Rampen, und jeder Händler ruft, nur hört man ihn nicht.</p></div>
-<div><h3>Planschküste</h3><p>Heller Sand, Sonnenschirme wie Bonbons, eine lange Mole zum Sprinten. Abends wird das Wasser rosa.</p></div>
-<div><h3>Werkhof</h3><p>Backstein, Kräne, Rohre. Hier hat Ritzel ihre Garage. Funken fliegen golden, der Rauch ist weich wie Watte.</p></div>
-<div><h3>Wispelwald</h3><p>Runde Bäume, schräge Lichtbalken, Trampelpfade mit Sprungwurzeln. Der leiseste Ort, bis die Frösche zurück sind.</p></div>
-<div><h3>Schlummerberg</h3><p>Lavendelhänge in Serpentinen. Oben glimmt die Sternwarte die ganze Nacht, das ist der erste Hinweis.</p></div>
-<div><h3>Leuchtturm</h3><p>Nur mit dem Boot erreichbar. Von oben sieht man die ganze Karte und zählt, was noch fehlt.</p></div></div></section>
-
-<section id="spiel" class="teal"><h2>So spielt es sich: freie Fahrt mit Folgen, aber ohne Gewalt</h2><img class="pic" src="spielbild.svg" alt="Skizze der Spielansicht mit Pola von hinten, Auftrag, Minikarte und Trubel-Anzeige">
-<p class="wide">Skizze der Spielansicht. Links oben der Auftrag, rechts oben Trubel und Muscheln, unten Minikarte und Radio.</p></section>
-<section><h2>Was aus dem Genre bleibt und was sich ändert</h2>
-<table class="stack"><thead><tr><th>Genre-Element</th><th>In Schnabel &amp; Speichen</th></tr></thead><tbody>
-<tr><td>Offene Stadt</td><td>Ganze Insel von Anfang an befahrbar, mit Verkehr, Fussgängern, Tag, Nacht und Regen</td></tr>
-<tr><td>Fahrzeuge nehmen</td><td>Klingeln und fragen: Velo, Trottinett, Glacewagen, Postauto, Traktor, Boot. Wer ausleiht, bekommt sein Fahrzeug zurück</td></tr>
-<tr><td>Fahndungssterne</td><td>Trubel in fünf Federn. Er steigt bei umgefahrenen Kisten, Blumenbeeten und Beinahe-Unfällen. Ab zwei Federn kommt Balduin, bei fünf die ganze Dachsbrigade</td></tr>
-<tr><td>Erwischt werden</td><td>Kurzes Aufräum-Minispiel, danach geht es weiter. Fortschritt geht nie verloren</td></tr>
-<tr><td>Waffen</td><td>Keine. Pola hat Klingel, Wasserspritze und Seifenblasen. Figuren hüpfen immer rechtzeitig zur Seite</td></tr>
-<tr><td>Geld</td><td>Muscheln für Lackfarben, Helme, Hupen und bessere Bremsen. Kein Echtgeld, keine Werbung</td></tr>
-<tr><td>Radiosender</td><td>Drei Sender mit eigens erzeugter Musik. Sie klingt anfangs dünn und wird mit jedem Glas voller</td></tr>
-<tr><td>Nebenjobs</td><td>Post austragen, Glace verkaufen, Tiertaxi, Velorennen, Sprungrampen, 50 versteckte Goldschrauben</td></tr></tbody></table>
-<p class="wide" style="margin-top:28px"><strong>Die eigene Idee:</strong> Man hört und sieht den Fortschritt. Eine stumme Strasse ist blass und still. Öffnet Pola ihr Glas, springt der Klang heraus und die Farbe läuft wie Wasser die Fassaden hoch.</p></section>
-
-<section id="missionen" class="sun"><h2>Zwölf Hauptmissionen</h2><div class="g">
-<div><h3>Akt 1</h3><ol><li><strong>Kein Pling.</strong> Fahren lernen, erstes Glas finden.</li><li><strong>Stau aus Stille.</strong> Den Verkehr am Glockenplatz von Hand regeln.</li><li><strong>Ritzels Schrauben.</strong> Suche im Werkhof, danach öffnet die Garage.</li><li><strong>Bimmel, komm zurück.</strong> Verfolgung des führerlosen Glacewagens.</li></ol></div>
-<div><h3>Akt 2</h3><ol start="5"><li><strong>Unter Verdacht.</strong> Balduin abhängen, ohne etwas umzuwerfen.</li><li><strong>Froschkonzert.</strong> Im Wispelwald Töne in der richtigen Reihenfolge freilassen.</li><li><strong>Das Nebelhorn.</strong> Bootsfahrt zum Leuchtturm bei Nebel.</li><li><strong>Marktgeschrei.</strong> Drei Lieferungen, drei Fahrzeuge, eine Uhr.</li><li><strong>Licht am Berg.</strong> Nachts den Gläserwagen beschatten.</li></ol></div>
-<div><h3>Akt 3</h3><ol start="10"><li><strong>Bitte leise.</strong> Durch die Sternwarte schleichen, Dusel kennenlernen.</li><li><strong>Der Geräuschfänger.</strong> Grosse Verfolgungsjagd, diesmal mit Balduin an Polas Seite.</li><li><strong>Gute Nacht, Herr Dusel.</strong> Alle Figuren helfen beim Bau. Dann läutet die Glocke, ganz sanft. Freies Spiel geht weiter.</li></ol></div></div></section>
-
-<section id="bild"><h2>Bildsprache: ein Pappmodell in der Morgensonne</h2>
-<div class="g"><div><h3>Formen</h3><p>Alles sieht aus, als hätte es jemand aus dickem Karton geschnitten und mit Gouache bemalt. Grosse, runde Formen, wenig Kanten, keine Konturlinien. Häuser stehen leicht schief, Räder sind etwas zu gross.</p></div>
-<div><h3>Licht</h3><p>Am Morgen liegt Pfirsich über den Dächern und die Schatten sind petrolblau statt schwarz. Mittags leuchtet das Meer türkis. Abends gehen die Fenster einzeln an. Die Nacht ist violett und nie unheimlich.</p></div>
-<div><h3>Bewegung</h3><p>Pola tritt mit platschenden Füssen in die Pedale, der Schal zeigt das Tempo. In Kurven legt sie sich weit hinein, der Kehlsack schwappt einen Moment später nach. Beim Bremsen quillt eine Staubwolke auf.</p></div>
-<div><h3>Klang</h3><p>Zuerst hört man nur Wind und Reifen. Dann ein Pling, Hufe, Wellen, Marktrufe, Musik. Am Ende ist die Stadt ein Orchester, und man weiss von jedem Instrument, wo man es gefunden hat.</p></div>
-<div><h3>Farbe mit Aufgabe</h3><p>Rot gehört Pola. Leuchtendes Hellblau heisst Glas in der Nähe. Gelb heisst Trubel. Violett gehört Herrn Dusel und taucht schon früh in kleinen Hinweisen auf.</p></div>
-<div><h3>Für Kinder lesbar</h3><p>Jeder Auftrag hat ein Bildsymbol, einen Pfeil und auf Wunsch eine Vorlesestimme. Wichtige Farben haben immer auch eine eigene Form. Wackeln und Tempoeffekte sind abschaltbar.</p></div></div></section>
-
-<section id="technik" class="teal"><h2>Läuft im Browser, gebaut mit GitHub Actions</h2><div class="g">
-<div><h3>Spiel</h3><p>3D mit Three.js und TypeScript. Figuren, Häuser, Musik und Geräusche entstehen im Code, es braucht also keine fremden Assets. Steuerung mit Tastatur, Touch oder Gamepad.</p></div>
-<div><h3>Speichern</h3><p>Der Code liegt in deinem Repo. Der Spielstand speichert automatisch im Browser, mit drei Plätzen für Geschwister. Kein Konto, keine Datensammlung.</p></div>
-<div><h3>Bauen</h3><p>Jeder Push prüft Typen, führt Tests aus und startet das Spiel einmal in einem echten Browser. Der Hauptzweig wird danach auf GitHub Pages veröffentlicht. Pages ist im Repo noch nicht aktiviert.</p></div>
-<div><h3>Reihenfolge</h3><p>Zuerst Stadt, Velo und Mission 1 zum Anfassen. Dann Verkehr, Trubel und Fahrzeuge. Danach alle Missionen, zuletzt Nebenjobs und Feinschliff. Nach jeder Etappe kannst du spielen.</p></div></div></section>
-
-<section id="entscheiden"><h2>Diese fünf Punkte brauche ich von dir</h2>
-<table class="stack"><thead><tr><th>Frage</th><th>Mein Vorschlag</th><th>Alternative</th></tr></thead><tbody>
-<tr><td>Ansicht</td><td>3D, Kamera hinter Pola</td><td>Von oben in 2D: einfacher und flüssiger auf alten Geräten</td></tr>
-<tr><td>Alter</td><td>6 bis 10, mit Vorlesestimme</td><td>Ab 4: ohne Balduins Verfolgung und ohne Zeitlimit</td></tr>
-<tr><td>Hauptgerät</td><td>Computer und Tablet gleichwertig</td><td>Nur eines davon, dafür genauer abgestimmt</td></tr>
-<tr><td>Sprache</td><td>Hochdeutsch mit Schweizer Wörtern (Velo, Glace)</td><td>Zusätzlich Englisch</td></tr>
-<tr><td>Name und Geschichte</td><td>Schnabel &amp; Speichen, so wie hier beschrieben</td><td>Sag, was dir nicht gefällt: Name, Figur, Wendung oder Ton</td></tr></tbody></table></section>
-<style>@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:2px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:nth-child(3)::before{content:"Alternative: ";font-weight:800}}</style>
+<header><img src="flug.jpg" alt="Ein roter Helikopter fliegt über eine Insel mit Stadt, Schloss, Wald und Schneebergen">
+<div><h1>Losland</h1><p>Ein grosses Abenteuerland für 8- bis 10-Jährige auf Tablet und Handy. Du bist eine ganz normale Person, siehst dich von hinten und gehst einfach los: Velo, Ski, Boot, Helikopter, Bäckerei, Schloss.</p>
+<p><strong>Zweiter Entwurf zum Review.</strong> Alle Bilder sind 3D-Aufnahmen aus der Technik, die später im Spiel läuft. Spielen kann man noch nichts.</p>
+<p><a class="knopf" href="https://claude.ai/artifact/4P2mVEYvHfh6Ccxq6PYmcy">Grafikprobe bewegt ansehen</a></p></div></header>
+<nav aria-label="Abschnitte"><a href="#story">Story</a><a href="#stadt">Stadt</a><a href="#berg">Berg</a><a href="#bucht">Bucht</a><a href="#himmel">Himmel</a><a href="#spiel">Spiel</a><a href="#missionen">Missionen</a><a href="#bild">Bildsprache</a><a href="#technik">Android</a><a href="#entscheiden">Entscheiden</a></nav>
+<section id="story"><h2>Die Wolkenfähre soll wieder fliegen</h2><div class="g">
+<div><h3>Ankommen</h3><p>Du kommst mit der Fähre in Losland an und ziehst in die Dachkammer deiner Grosstante Tilda. Sie ist Entdeckerin und gerade auf Reisen. Auf dem Tisch liegt ihr Abenteuerbuch: lauter leere Seiten und ein Bauplan, in vier Teile gerissen.</p></div>
+<div><h3>Entdecken</h3><p>Der Plan zeigt die Wolkenfähre, ein Luftschiff, das früher alle Teile der Insel verband. Die Teile und die Handwerker dafür sind über Stadt, Berg, Bucht und Himmel verstreut. Jeder hilft dir, wenn du zuerst ihm hilfst.</p></div>
+<div><h3>Abheben</h3><p>In der Schreinerei baust du die Gondel, in der Garage den Motor, in der Segelwerft die Hülle. Am Ende startet die Wolkenfähre, und du findest eine Insel, die auf keiner Karte steht. Dort wartet Tilda mit Kuchen.</p></div></div>
+<p style="max-width:1240px"><strong>Niemand muss der Geschichte folgen.</strong> Wer nur Ski fahren oder Brötchen backen will, kann das den ganzen Nachmittag tun. Jede Tätigkeit füllt eine Seite im Abenteuerbuch.</p></section>
+<section class="welt snow" id="stadt"><img src="stadt.jpg" alt="Die Spielfigur fährt mit Velo und Rucksack durch die Hafenstadt, vor ihr ein rosa Glacewagen"><div><h2>Stadt: in jedes wichtige Haus kann man hinein</h2><div class="g">
+<div><h3>Bäckerei</h3><p>Teig kneten, Brötchen formen, den Ofen im richtigen Moment öffnen. Danach lieferst du mit dem Velo aus.</p></div>
+<div><h3>Schreinerei</h3><p>Messen, sägen, schrauben. Du baust Seifenkiste, Vogelhaus, Sprungschanze und Möbel für dein Zimmer.</p></div>
+<div><h3>Autohaus und Garage</h3><p>Autos und Töffs ausleihen, wechseln und umlackieren. Bei der Fahrzeugkontrolle prüfst du Licht, Bremsen und Reifen selbst.</p></div>
+<div><h3>Schule</h3><p>Kurze Rätselstunden: Morsen, Knoten, Karten lesen. Was du lernst, öffnet draussen neue Wege.</p></div>
+<div><h3>Schloss</h3><p>Geheimgänge, Rüstungen, eine Bibliothek mit drehbarem Regal. Im Turm liegt ein Teil des Plans.</p></div>
+<div><h3>Altes Gefängnis</h3><p>Heute ein Museum mit Fluchtspiel. Du lässt dich freiwillig einschliessen und findest mit Köpfchen wieder hinaus.</p></div></div></div></section>
+<section class="welt" id="berg"><img src="schnee.jpg" alt="Abfahrt auf präparierter Piste zwischen verschneiten Tannen, Chalets und einer roten Gondelbahn"><div><h2>Berg: mit der Gondel hoch, auf Ski hinunter</h2><div class="g">
+<div><h3>Ski und Snowboard</h3><p>Drei Pisten, ein Schanzenpark und Tiefschnee. Die Figur legt sich in die Kurve, der Schnee stiebt.</p></div>
+<div><h3>Gondelbahn</h3><p>Einsteigen, hinaussehen, oben aussteigen. Später darfst du die Bahn selbst steuern.</p></div>
+<div><h3>Klettern</h3><p>Griffe suchen, Seil einhängen, Pause auf dem Felsband. Wer abrutscht, hängt sicher im Seil.</p></div>
+<div><h3>Bergdorf</h3><p>Chalets, Schlittelweg, Käserei und ein Hund, der Verlorenes findet, meistens Handschuhe.</p></div></div></div></section>
+<section class="welt sea" id="bucht"><img src="bucht.jpg" alt="Schlauchboot mit Aussenborder fährt auf ein weisses griechisches Dorf mit blauen Kuppeln zu"><div><h2>Bucht: griechischer Sommer auf dem Wasser</h2><div class="g">
+<div><h3>Schlauchboot</h3><p>Aussenborder starten und Höhlen, Felstore und kleine Strände suchen. Mit dem Bootswagen bringst du es ans Wasser.</p></div>
+<div><h3>Segeln und Windsurfen</h3><p>Der Wind zählt wirklich. Fähnchen und Wellen zeigen, woher er kommt.</p></div>
+<div><h3>Surfen und Schwimmen</h3><p>Wellen am Nordstrand, Schnorcheln in der Bucht, Schwimmen im Fluss von den Bergen bis zum Meer.</p></div>
+<div><h3>Weisses Dorf</h3><p>Treppen, Katzen, Taverne, Windmühlen. In der Segelwerft entsteht die Hülle der Wolkenfähre.</p></div></div></div></section>
+<section id="himmel"><h2>Himmel: die Insel von oben</h2><div class="g">
+<div><h3>Helikopter</h3><p>Landen auf Berg, Schiff und Schlosshof. Rettungsflüge und Pakete an der Seilwinde.</p></div>
+<div><h3>Segelflugzeug</h3><p>Ohne Motor. Du suchst Aufwind über warmen Feldern und kreist mit den Vögeln nach oben.</p></div>
+<div><h3>Freie Sicht</h3><p>Was du von oben siehst, kannst du auch besuchen. Orte leuchten auf, die du noch nicht kennst.</p></div></div></section>
+<section class="snow" id="spiel"><h2>So spielt es sich</h2><table><thead><tr><th>Thema</th><th>In Losland</th></tr></thead><tbody>
+<tr><td>Deine Figur</td><td>Gesicht, Haare, Kleider und Name wählst du selbst. Die Kamera bleibt hinter dir und lässt sich mit dem Finger drehen</td></tr>
+<tr><td>Steuerung</td><td>Linker Daumen lenkt, rechts zwei grosse Knöpfe für Aktion und Sprung</td></tr>
+<tr><td>Fahrzeuge</td><td>Ausleihen statt stehlen: anklopfen, fragen, fahren</td></tr>
+<tr><td>Zu wild gefahren</td><td>Die Ortspolizei hält dich an, und du hilfst kurz beim Aufräumen. Fortschritt geht nie verloren</td></tr>
+<tr><td>Keine Waffen</td><td>Leute springen rechtzeitig zur Seite, Stürze enden mit einem Purzelbaum</td></tr>
+<tr><td>Münzen</td><td>Verdienst du mit Arbeit und Funden. Kein Echtgeld, keine Werbung, kein Chat mit Fremden</td></tr>
+<tr><td>Für 8 bis 10</td><td>Kurze Texte, echte Rätsel, drei Medaillen je Aufgabe. Nach dem dritten Versuch gibt es einen Tipp</td></tr></tbody></table></section>
+<section id="missionen"><h2>Zwölf Hauptmissionen, dazu freie Aufträge überall</h2><div class="g">
+<div><h3>Stadt</h3><ol><li><strong>Frische Brötchen.</strong> Laufen, Velo fahren, erste Lieferung.</li><li><strong>Das drehbare Regal.</strong> Rätsel im Schloss.</li><li><strong>Eine Nacht im Gefängnis.</strong> Fluchtspiel mit drei Schlüsseln.</li></ol></div>
+<div><h3>Berg</h3><ol start="4"><li><strong>Gondel 13.</strong> Die stehende Bahn wieder flottmachen.</li><li><strong>Post im Tiefschnee.</strong> Abfahrt mit Paketen.</li><li><strong>Die Nordwand.</strong> Klettern zum alten Funkmast.</li></ol></div>
+<div><h3>Bucht</h3><ol start="7"><li><strong>Die blaue Höhle.</strong> Im Schlauchboot bei Ebbe hinein.</li><li><strong>Regatta.</strong> Segelrennen um den Leuchtturm.</li><li><strong>Stoff für den Himmel.</strong> Die Hülle nähen und trocken heimbringen.</li></ol></div>
+<div><h3>Himmel</h3><ol start="10"><li><strong>Rettung am Grat.</strong> Erster Helikopterflug mit Winde.</li><li><strong>Alle packen an.</strong> Gondel, Motor und Hülle zusammenbauen.</li><li><strong>Weisser Fleck.</strong> Jungfernflug zur unbekannten Insel.</li></ol></div></div></section>
+<section class="sea" id="bild"><h2>Bildsprache: echtes Licht, echtes Material</h2><div class="g">
+<div><h3>Licht</h3><p>Die Sonne steht schräg und wirft lange, klare Schatten. In der Stadt ist das Licht honigfarben, am Berg kühl und klar, in der Bucht weiss und heiss.</p></div>
+<div><h3>Material</h3><p>Putz ist rau, Lack spiegelt den Himmel, Pflastersteine sind an den Kanten abgenutzt. Man soll sehen, wie sich etwas anfühlt.</p></div>
+<div><h3>Menschen</h3><p>Normale Körper, normale Kleider mit Falten, Haare in Strähnen. Keine Comic-Köpfe, keine Superhelden.</p></div>
+<div><h3>Bewegung</h3><p>Rucksack und Haare schwingen mit. Der Schnee stiebt, das Kielwasser schäumt, der Rotor drückt das Gras flach.</p></div></div></section>
+<section id="technik"><h2>Android-App, gebaut mit GitHub Actions</h2><div class="g">
+<div><h3>App</h3><p>Für Handy und Tablet ab Android 8, ohne Internet spielbar. Der 3D-Teil nutzt Three.js, darum läuft dasselbe Spiel auch im Browser.</p></div>
+<div><h3>Bauen</h3><p>Jeder Push prüft alle vier Welten in einem Testbrowser und baut die Installationsdatei zum Herunterladen.</p></div>
+<div><h3>Speichern</h3><p>Automatisch auf dem Gerät, mit drei Spielständen für Geschwister. Kein Konto nötig.</p></div>
+<div><h3>Tempo</h3><p>Die Grafik schaltet Effekte selbst ab, wenn ein Gerät nicht mitkommt. Auf einem echten Handy ist sie noch nicht gemessen.</p></div></div></section>
+<section class="snow" id="reihenfolge"><h2>Gebaut wird in spielbaren Etappen</h2><ol>
+<li><strong>Stadt:</strong> Figur, Laufen, Velo, Auto, Bäckerei, Mission 1</li><li><strong>Berg:</strong> Gondelbahn, Ski, Snowboard, Klettern</li><li><strong>Bucht:</strong> Schlauchboot, Schwimmen, Segeln, Surfen</li><li><strong>Himmel:</strong> Helikopter, Segelflugzeug, zusammenhängende Insel</li><li><strong>Innenräume und Schluss:</strong> Schreinerei, Garage, Schule, Schloss, Gefängnis, Wolkenfähre</li></ol></section>
+<section id="entscheiden"><h2>Vier Punkte brauche ich noch von dir</h2><table><thead><tr><th>Frage</th><th>Mein Vorschlag</th><th>Alternative</th></tr></thead><tbody>
+<tr><td>Name</td><td>Losland, Repository losland</td><td>Wolkenfähre oder Inselwild</td></tr>
+<tr><td>Grafik</td><td>So weiterbauen, Figur und Gesicht noch feiner</td><td>Sag, welches Bild dir am wenigsten gefällt</td></tr>
+<tr><td>Geschichte</td><td>Die Wolkenfähre als roter Faden, alles freiwillig</td><td>Ganz ohne Geschichte, nur freies Entdecken</td></tr>
+<tr><td>Erste Etappe</td><td>Stadt mit Velo, Auto und Bäckerei</td><td>Mit Skiberg oder Bucht beginnen</td></tr></tbody></table></section>
 </body></html>
