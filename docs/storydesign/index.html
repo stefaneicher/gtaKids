@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de-CH"><head><meta charset="utf-8">
+<title>Schnabel &amp; Speichen: Storydesign</title>
+<meta name="claude:search" content="Illustriertes Storydesign für ein Open-World-Kinderspiel: Pelikan Pola fährt Velo durch die Hafenstadt Klimperhafen und holt verschwundene Geräusche zurück. Enthält Geschichte, Figuren, Karte, Spielszene, Missionen, Bildsprache, Technikplan und offene Entscheidungen. Auch: Game Design Document, Spielkonzept.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b2f36);--ink:light-dark(#17343a,#eaf6f3);--teal:light-dark(#0f6d78,#0f5963);--hot:light-dark(#c9301d,#ff9c86);--sun:light-dark(#ffd23f,#8a6a00);--line:light-dark(#cfe0e0,#2a5a62)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4.5vw,42px)}h3{font-size:22px}
+p{margin:0 0 1em;max-width:68ch}img{display:block;width:100%;height:auto}
+section,header>div,nav{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+section>*,header>div>*{max-width:1240px;margin-inline:auto}section>p{margin-inline:auto}
+header>div{background:var(--teal);color:#fff}header p{font-size:19px;max-width:1240px}
+nav{display:flex;gap:22px;overflow-x:auto;padding-block:0;border-bottom:2px solid var(--line)}nav a{flex:none;padding:12px 0;color:inherit;font-weight:800;text-decoration-color:var(--hot);text-underline-offset:5px}
+.g{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.f{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}.f img{border-radius:20px;margin-bottom:14px}
+@media(min-width:900px){.f{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}#stadt .g,#technik .g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sun{background:var(--sun)}.teal{background:var(--teal);color:#fff}
+.pic{border-radius:20px;margin-bottom:28px}section>p.wide,.wide{max-width:1240px}
+ol{padding-left:1.4em}li{margin-bottom:.6em}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:2px solid var(--line)}th{font-weight:800}td:first-child{font-weight:800}
+q,em{font-style:italic}a:focus-visible{outline:3px solid var(--hot)}
+</style></head><body>
+<header><img src="titelbild.svg" alt="Pelikan Pola fährt bei Sonnenaufgang auf dem roten Velo über den Quai">
+<div><h1>Schnabel &amp; Speichen</h1>
+<p>Ein Open-World-Spiel für Kinder ab etwa 6 Jahren. Über Nacht sind in Klimperhafen alle Geräusche verschwunden. Pelikan Pola steigt aufs Velo und holt sie zurück, Glas für Glas, quer durch eine frei befahrbare Stadt.</p>
+<p><strong>Entwurf zum Review.</strong> Noch ist nichts programmiert. Am Schluss stehen fünf Entscheidungen, die ich von dir brauche.</p></div></header>
+<nav aria-label="Abschnitte"><a href="#story">Story</a><a href="#figuren">Figuren</a><a href="#stadt">Stadt</a><a href="#spiel">Spiel</a><a href="#missionen">Missionen</a><a href="#bild">Bildsprache</a><a href="#technik">Technik</a><a href="#entscheiden">Entscheiden</a></nav>
+
+<section id="story"><h2>Der Dieb ist nicht böse, er ist müde</h2>
+<div class="g"><div><h3>Akt 1: Die stumme Stadt</h3><p>Pola ist Velokurierin. Eines Morgens drückt sie auf ihre Klingel, und es kommt nichts. Auch die Turmglocke schweigt, der Glacewagen bimmelt nicht, die Möwen klappen nur noch den Schnabel auf. Weil niemand mehr hupen oder klingeln kann, steht der Verkehr kreuz und quer. In einem Gully findet Pola ein leuchtendes Einmachglas. Darin zappelt ihr eigenes <em>Pling</em>.</p></div>
+<div><h3>Akt 2: Die Spur der Gläser</h3><p>Mit Mechanikerin Ritzel folgt Pola der Spur durch alle Quartiere. Jedes geöffnete Glas gibt der Stadt einen Klang zurück. Wachtmeister Balduin hält ausgerechnet Pola für die Diebin, schliesslich ist ihr Korb voller Gläser. Auf jedem Deckel klebt ein Zettel in winziger Schrift: <q>Bitte leise.</q></p></div>
+<div><h3>Akt 3: Sieben Monate Schlaf</h3><p>In der Sternwarte wohnt Herr Dusel, ein Siebenschläfer. Er müsste sieben Monate schlafen und hat seit Wochen kein Auge zugetan. Sein Geräuschfänger läuft inzwischen von allein und saugt nun auch Lachen und Musik ein. Pola und Dusel stoppen ihn gemeinsam. Danach baut die ganze Stadt ihm ein ruhiges Zuhause.</p></div></div>
+<p class="wide"><strong>Worum es eigentlich geht:</strong> Laut und leise brauchen beide ihren Platz. Pola gewinnt, weil sie nachfragt, nicht weil sie jemanden besiegt.</p></section>
+
+<section id="figuren" class="sun"><h2>Fünf Figuren tragen die Geschichte</h2><div class="g f">
+<div><img src="figur-pola.svg" alt="Pola, Pelikan mit Helm und rotem Schal"><h3>Pola</h3><p>Mutig, hilfsbereit, etwas zu schnell. Ihr Schnabel ist Gepäckfach, Wasserspritze und Megafon. Isst Pakete nur aus Versehen.</p></div>
+<div><img src="figur-ritzel.svg" alt="Ritzel, Eichhörnchen mit Schweissbrille"><h3>Ritzel</h3><p>Eichhörnchen und Mechanikerin. Baut Fahrzeuge um, vergisst aber, wo sie die Schrauben vergraben hat.</p></div>
+<div><img src="figur-balduin.svg" alt="Balduin, Dachs in Uniform"><h3>Balduin</h3><p>Dachs und Wachtmeister. Streng, fair, leicht ausser Atem. Wer Unordnung macht, bekommt von ihm einen Besen.</p></div>
+<div><img src="figur-dusel.svg" alt="Herr Dusel, Siebenschläfer mit Zipfelmütze"><h3>Herr Dusel</h3><p>Siebenschläfer und Erfinder. Höflich, übermüdet, beschriftet alles. Wird vom Rätsel zum Freund.</p></div>
+<div><img src="figur-frida.svg" alt="Funk-Frida, Möwe mit Kopfhörer"><h3>Funk-Frida</h3><p>Möwe am Mikrofon von Radio Rückenwind. Kommentiert, was du gerade angestellt hast, und gibt Tipps.</p></div></div></section>
+
+<section id="stadt"><h2>Klimperhafen: eine Insel, sieben Gebiete</h2><img class="pic" src="karte.svg" alt="Karte der Insel mit Altstadt, Fischmarkt, Planschküste, Werkhof, Wispelwald, Schlummerberg und Leuchtturm">
+<div class="g">
+<div><h3>Altstadt</h3><p>Schmale Häuser lehnen aneinander wie Bücher. Pfirsich, Senf, Minze. Über allem steht der Turm, in dem die Glocke fehlt.</p></div>
+<div><h3>Fischmarkt</h3><p>Nasses Pflaster spiegelt gestreifte Markisen. Kistenstapel sind Rampen, und jeder Händler ruft, nur hört man ihn nicht.</p></div>
+<div><h3>Planschküste</h3><p>Heller Sand, Sonnenschirme wie Bonbons, eine lange Mole zum Sprinten. Abends wird das Wasser rosa.</p></div>
+<div><h3>Werkhof</h3><p>Backstein, Kräne, Rohre. Hier hat Ritzel ihre Garage. Funken fliegen golden, der Rauch ist weich wie Watte.</p></div>
+<div><h3>Wispelwald</h3><p>Runde Bäume, schräge Lichtbalken, Trampelpfade mit Sprungwurzeln. Der leiseste Ort, bis die Frösche zurück sind.</p></div>
+<div><h3>Schlummerberg</h3><p>Lavendelhänge in Serpentinen. Oben glimmt die Sternwarte die ganze Nacht, das ist der erste Hinweis.</p></div>
+<div><h3>Leuchtturm</h3><p>Nur mit dem Boot erreichbar. Von oben sieht man die ganze Karte und zählt, was noch fehlt.</p></div></div></section>
+
+<section id="spiel" class="teal"><h2>So spielt es sich: freie Fahrt mit Folgen, aber ohne Gewalt</h2><img class="pic" src="spielbild.svg" alt="Skizze der Spielansicht mit Pola von hinten, Auftrag, Minikarte und Trubel-Anzeige">
+<p class="wide">Skizze der Spielansicht. Links oben der Auftrag, rechts oben Trubel und Muscheln, unten Minikarte und Radio.</p></section>
+<section><h2>Was aus dem Genre bleibt und was sich ändert</h2>
+<table class="stack"><thead><tr><th>Genre-Element</th><th>In Schnabel &amp; Speichen</th></tr></thead><tbody>
+<tr><td>Offene Stadt</td><td>Ganze Insel von Anfang an befahrbar, mit Verkehr, Fussgängern, Tag, Nacht und Regen</td></tr>
+<tr><td>Fahrzeuge nehmen</td><td>Klingeln und fragen: Velo, Trottinett, Glacewagen, Postauto, Traktor, Boot. Wer ausleiht, bekommt sein Fahrzeug zurück</td></tr>
+<tr><td>Fahndungssterne</td><td>Trubel in fünf Federn. Er steigt bei umgefahrenen Kisten, Blumenbeeten und Beinahe-Unfällen. Ab zwei Federn kommt Balduin, bei fünf die ganze Dachsbrigade</td></tr>
+<tr><td>Erwischt werden</td><td>Kurzes Aufräum-Minispiel, danach geht es weiter. Fortschritt geht nie verloren</td></tr>
+<tr><td>Waffen</td><td>Keine. Pola hat Klingel, Wasserspritze und Seifenblasen. Figuren hüpfen immer rechtzeitig zur Seite</td></tr>
+<tr><td>Geld</td><td>Muscheln für Lackfarben, Helme, Hupen und bessere Bremsen. Kein Echtgeld, keine Werbung</td></tr>
+<tr><td>Radiosender</td><td>Drei Sender mit eigens erzeugter Musik. Sie klingt anfangs dünn und wird mit jedem Glas voller</td></tr>
+<tr><td>Nebenjobs</td><td>Post austragen, Glace verkaufen, Tiertaxi, Velorennen, Sprungrampen, 50 versteckte Goldschrauben</td></tr></tbody></table>
+<p class="wide" style="margin-top:28px"><strong>Die eigene Idee:</strong> Man hört und sieht den Fortschritt. Eine stumme Strasse ist blass und still. Öffnet Pola ihr Glas, springt der Klang heraus und die Farbe läuft wie Wasser die Fassaden hoch.</p></section>
+
+<section id="missionen" class="sun"><h2>Zwölf Hauptmissionen</h2><div class="g">
+<div><h3>Akt 1</h3><ol><li><strong>Kein Pling.</strong> Fahren lernen, erstes Glas finden.</li><li><strong>Stau aus Stille.</strong> Den Verkehr am Glockenplatz von Hand regeln.</li><li><strong>Ritzels Schrauben.</strong> Suche im Werkhof, danach öffnet die Garage.</li><li><strong>Bimmel, komm zurück.</strong> Verfolgung des führerlosen Glacewagens.</li></ol></div>
+<div><h3>Akt 2</h3><ol start="5"><li><strong>Unter Verdacht.</strong> Balduin abhängen, ohne etwas umzuwerfen.</li><li><strong>Froschkonzert.</strong> Im Wispelwald Töne in der richtigen Reihenfolge freilassen.</li><li><strong>Das Nebelhorn.</strong> Bootsfahrt zum Leuchtturm bei Nebel.</li><li><strong>Marktgeschrei.</strong> Drei Lieferungen, drei Fahrzeuge, eine Uhr.</li><li><strong>Licht am Berg.</strong> Nachts den Gläserwagen beschatten.</li></ol></div>
+<div><h3>Akt 3</h3><ol start="10"><li><strong>Bitte leise.</strong> Durch die Sternwarte schleichen, Dusel kennenlernen.</li><li><strong>Der Geräuschfänger.</strong> Grosse Verfolgungsjagd, diesmal mit Balduin an Polas Seite.</li><li><strong>Gute Nacht, Herr Dusel.</strong> Alle Figuren helfen beim Bau. Dann läutet die Glocke, ganz sanft. Freies Spiel geht weiter.</li></ol></div></div></section>
+
+<section id="bild"><h2>Bildsprache: ein Pappmodell in der Morgensonne</h2>
+<div class="g"><div><h3>Formen</h3><p>Alles sieht aus, als hätte es jemand aus dickem Karton geschnitten und mit Gouache bemalt. Grosse, runde Formen, wenig Kanten, keine Konturlinien. Häuser stehen leicht schief, Räder sind etwas zu gross.</p></div>
+<div><h3>Licht</h3><p>Am Morgen liegt Pfirsich über den Dächern und die Schatten sind petrolblau statt schwarz. Mittags leuchtet das Meer türkis. Abends gehen die Fenster einzeln an. Die Nacht ist violett und nie unheimlich.</p></div>
+<div><h3>Bewegung</h3><p>Pola tritt mit platschenden Füssen in die Pedale, der Schal zeigt das Tempo. In Kurven legt sie sich weit hinein, der Kehlsack schwappt einen Moment später nach. Beim Bremsen quillt eine Staubwolke auf.</p></div>
+<div><h3>Klang</h3><p>Zuerst hört man nur Wind und Reifen. Dann ein Pling, Hufe, Wellen, Marktrufe, Musik. Am Ende ist die Stadt ein Orchester, und man weiss von jedem Instrument, wo man es gefunden hat.</p></div>
+<div><h3>Farbe mit Aufgabe</h3><p>Rot gehört Pola. Leuchtendes Hellblau heisst Glas in der Nähe. Gelb heisst Trubel. Violett gehört Herrn Dusel und taucht schon früh in kleinen Hinweisen auf.</p></div>
+<div><h3>Für Kinder lesbar</h3><p>Jeder Auftrag hat ein Bildsymbol, einen Pfeil und auf Wunsch eine Vorlesestimme. Wichtige Farben haben immer auch eine eigene Form. Wackeln und Tempoeffekte sind abschaltbar.</p></div></div></section>
+
+<section id="technik" class="teal"><h2>Läuft im Browser, gebaut mit GitHub Actions</h2><div class="g">
+<div><h3>Spiel</h3><p>3D mit Three.js und TypeScript. Figuren, Häuser, Musik und Geräusche entstehen im Code, es braucht also keine fremden Assets. Steuerung mit Tastatur, Touch oder Gamepad.</p></div>
+<div><h3>Speichern</h3><p>Der Code liegt in deinem Repo. Der Spielstand speichert automatisch im Browser, mit drei Plätzen für Geschwister. Kein Konto, keine Datensammlung.</p></div>
+<div><h3>Bauen</h3><p>Jeder Push prüft Typen, führt Tests aus und startet das Spiel einmal in einem echten Browser. Der Hauptzweig wird danach auf GitHub Pages veröffentlicht. Pages ist im Repo noch nicht aktiviert.</p></div>
+<div><h3>Reihenfolge</h3><p>Zuerst Stadt, Velo und Mission 1 zum Anfassen. Dann Verkehr, Trubel und Fahrzeuge. Danach alle Missionen, zuletzt Nebenjobs und Feinschliff. Nach jeder Etappe kannst du spielen.</p></div></div></section>
+
+<section id="entscheiden"><h2>Diese fünf Punkte brauche ich von dir</h2>
+<table class="stack"><thead><tr><th>Frage</th><th>Mein Vorschlag</th><th>Alternative</th></tr></thead><tbody>
+<tr><td>Ansicht</td><td>3D, Kamera hinter Pola</td><td>Von oben in 2D: einfacher und flüssiger auf alten Geräten</td></tr>
+<tr><td>Alter</td><td>6 bis 10, mit Vorlesestimme</td><td>Ab 4: ohne Balduins Verfolgung und ohne Zeitlimit</td></tr>
+<tr><td>Hauptgerät</td><td>Computer und Tablet gleichwertig</td><td>Nur eines davon, dafür genauer abgestimmt</td></tr>
+<tr><td>Sprache</td><td>Hochdeutsch mit Schweizer Wörtern (Velo, Glace)</td><td>Zusätzlich Englisch</td></tr>
+<tr><td>Name und Geschichte</td><td>Schnabel &amp; Speichen, so wie hier beschrieben</td><td>Sag, was dir nicht gefällt: Name, Figur, Wendung oder Ton</td></tr></tbody></table></section>
+<style>@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:2px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:nth-child(3)::before{content:"Alternative: ";font-weight:800}}</style>
+</body></html>
