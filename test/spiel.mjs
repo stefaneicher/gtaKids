@@ -24,7 +24,7 @@ const log = await p.evaluate(async () => {
   zum(3); halt(); tue('Absteigen'); zum(.9); tue('Hineingehen'); rein(2.2, .1, .5); tue('Rosa'); reden(); muss(s.P.m === 5, 'Kein Planstück'); rein(2.5, 1.9, .5); tue('Hinausgehen');
   geh(V(-32, -71.6), .5); geh(s.ziel().p, 1.5, true); tue('Beni'); reden(); muss(s.P.m === 6, 'Beni gibt keinen Auftrag'); geh(V(-31.3, -78.2), .4); tue('prüfen'); reden('Prall', 'Rot', 'Vor der Fahrt'); muss(s.P.m === 7 && s.held.fz?.art === 'auto', 'Sitzt nicht im Auto'); log.push(`Im Auto nach ${zeit | 0} s`);
   let n = 0; while (s.P.m === 7) { muss(n++ < 60, 'Rundfahrt endet nicht'); zum(3.4); tick(2); } reden(); muss(s.P.m === 8, 'Rundfahrt zählt nicht'); log.push(`Rundfahrt fertig nach ${zeit | 0} s, Medaille ${s.P.medaillen.Rundfahrt}`);
-  halt(); tue('Aussteigen'); const vor = s.P.sterne.length; let k = 0; while (s.P.sterne.length < 12) { muss(k++ < 14, `Nur ${s.P.sterne.length} Sterne erreichbar`); zum(.8); tick(3); } log.push(`Alle Sterne nach ${zeit | 0} s (${vor} unterwegs)`);
+  halt(); tue('Aussteigen'); const vor = s.P.sterne.length; let k = 0; while (s.P.sterne.length < 12) { muss(k++ < 14, `Nur ${s.P.sterne.length} Sterne erreichbar`); geh(s.naherStern().p, .8); tick(3); } log.push(`Alle Sterne nach ${zeit | 0} s (${vor} unterwegs)`);
   s.held.p.copy(V(-1.7, -30)); s.held.v = 0; tick(900); muss(s.verkehr.every(a => a.p.distanceTo(V(s.held.p.x, s.held.p.z)) > 1.2), 'Ein Auto fährt in die Figur'); for (const a of s.verkehr) for (const e of s.verkehr) muss(a === e || a.p.distanceTo(e.p) > 2, 'Autos stehen ineinander');
   s.held.p.copy(V(1, 10)); tick(5); s.cam.g = 0; s.tasten.add('d'); tick(200); s.tasten.clear(); muss(s.held.p.x < 8, 'Fällt ins Meer');
   s.male(); return log;

@@ -9,11 +9,11 @@ permissions:
   contents: read
 jobs:
   pruefen:
-    name: ${{ matrix.was == 'spiel' && 'Spiel durchspielen' || 'Welten prüfen' }}
+    name: ${{ matrix.was == 'spiel' && 'Stadt durchspielen' || matrix.was == 'berg' && 'Berg durchspielen' || 'Welten prüfen' }}
     strategy:
       fail-fast: false
       matrix:
-        was: [spiel, welten]
+        was: [spiel, berg, welten]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

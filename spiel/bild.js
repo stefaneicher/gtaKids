@@ -27,6 +27,8 @@ const wz = new T.WebGLCubeRenderTarget(1024, { type: T.HalfFloatType, generateMi
 
 // Nachbearbeitung: Umgebungsschatten, Lichtschein, Farbstimmung
 const puffer = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 }), E = new EffectComposer(R, puffer), ao = new GTAOPass(S, K, 4, 4), schein = new UnrealBloomPass(new T.Vector2(4, 4), .2, .7, .92);
+// Umgebungsschatten in der Ferne ausblenden, dort reicht die Tiefengenauigkeit nicht
+{ const m = ao.gtaoMaterial, f = '#define FRAGMENT_OUTPUT vec4(vec3(ao), 1.)'; if (!m.fragmentShader.includes(f)) console.error('GTAO-Anpassung passt nicht mehr'); m.fragmentShader = m.fragmentShader.replace(f, '#define FRAGMENT_OUTPUT vec4(vec3(mix(ao, 1., smoothstep(45., 110., -viewPos.z))), 1.)'); m.needsUpdate = true; }
 ao.blendIntensity = .95; E.addPass(new RenderPass(S, K)); E.addPass(ao); E.addPass(schein); E.addPass(new OutputPass());
 const farbe = new ShaderPass({ uniforms: { tDiffuse: { value: null }, px: { value: new T.Vector2() } }, vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 v; uniform sampler2D tDiffuse; uniform vec2 px; void main(){ vec3 c=texture2D(tDiffuse,v).rgb; vec3 n=(texture2D(tDiffuse,v+vec2(px.x,0)).rgb+texture2D(tDiffuse,v-vec2(px.x,0)).rgb+texture2D(tDiffuse,v+vec2(0,px.y)).rgb+texture2D(tDiffuse,v-vec2(0,px.y)).rgb)*.25; c+=(c-n)*.35; c=clamp(c,0.,1.); c=mix(c,c*c*(3.-2.*c),.32); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.08); c*=mix(vec3(.97,1.,1.04),vec3(1.03,1.,.97),l); vec2 q=v-.5; c*=1.-dot(q,q)*.42; gl_FragColor=vec4(c,1.); }` }); E.addPass(farbe);
 export const guete = { stufe: 2, schaerfe: 1.75 }; // 2 = alles, 1 = ohne Umgebungsschatten und Spiegelung, 0 = nur Grundbild
@@ -39,7 +41,7 @@ const zeiten = {
   tag: { d: [.74, .62, .42], oben: '#2f7fd0', rand: '#cfe4ee', warm: '#ffe2b0', licht: '#ffe6c2', st: 3.7, nebel: '#cfdfe6', hemi: .35, env: .75, bel: .92, dicht: .0021, weite: 14, wolken: 1 },
   schnee: { d: [.62, .5, .3], oben: '#1f63b8', rand: '#bcd8ee', warm: '#fff0d2', licht: '#fff0da', st: 3.1, nebel: '#c3d9ec', hemi: .2, env: .55, bel: .78, dicht: .00062, weite: 17, wolken: .75 },
   bucht: { d: [.6, .72, .55], oben: '#1d6fc9', rand: '#bfe0f0', warm: '#ffeec8', licht: '#fff0d4', st: 3.6, nebel: '#c4dfec', hemi: .3, env: .7, bel: .84, dicht: .0012, weite: 75, vor: 48, wolken: .55 },
-  flug: { d: [.72, .55, .35], oben: '#2a74c8', rand: '#cadfea', warm: '#ffe6b8', licht: '#ffe8c4', st: 3.6, nebel: '#bcd4e4', hemi: .35, env: .7, bel: .9, dicht: .00085, weite: 190, vor: 175, wolken: 1 } };
+  flug: { d: [.72, .55, .35], oben: '#2a74c8', rand: '#cadfea', warm: '#ffe6b8', licht: '#ffe8c4', st: 3.6, nebel: '#bcd4e4', hemi: .35, env: .7, bel: .9, dicht: .00085, weite: 190, vor: 175, wolken: 1 } }; zeiten.berg = { ...zeiten.schnee, weite: 24, bel: 1.02, st: 3.5, env: .7, hemi: .3 };
 export let richt = V(), zt; export function zeit(n) {
   const z = zt = zeiten[n], u = himmelMat.uniforms; richt = V(...z.d).normalize(); u.sonne.value.copy(richt); u.oben.value.set(z.oben); u.rand.value.set(z.rand); u.warm.value.set(z.warm); u.wolken.value = z.wolken; wk.update(R, hs); S.background = wz.texture; const alt = S.environment; S.environment = pm.fromCubemap(wz.texture).texture; alt?.dispose();
   S.environmentIntensity = z.env; sonne.color.set(z.licht); sonne.intensity = z.st; S.fog = new T.FogExp2(z.nebel, z.dicht); hemi.intensity = z.hemi; R.toneMappingExposure = z.bel;
