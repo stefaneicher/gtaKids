@@ -2,6 +2,9 @@ name: Bauen
 on:
   push:
   workflow_dispatch:
+concurrency:
+  group: bauen-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -14,8 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - run: npm test # nutzt das vorinstallierte Chrome
+        env: { BROWSER_KANAL: chrome }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: bilder, path: bilder }

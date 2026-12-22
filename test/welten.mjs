@@ -4,7 +4,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 const wurzel = path.resolve(import.meta.dirname, '../docs/grafikprobe'), typ = { '.js': 'text/javascript', '.html': 'text/html' };
 const server = http.createServer((q, r) => fs.readFile(path.join(wurzel, path.normalize(q.url)), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': typ[path.extname(q.url)] || 'text/plain' }); r.end(d); }));
 await new Promise(f => server.listen(0, f));
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); let schlecht = 0; fs.mkdirSync('bilder', { recursive: true });
+const b = await chromium.launch({ channel: process.env.BROWSER_KANAL, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); let schlecht = 0; fs.mkdirSync('bilder', { recursive: true });
 await Promise.all(['stadt', 'schnee', 'bucht', 'flug'].map(async welt => {
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }), fehler = []; p.setDefaultTimeout(150000);
   p.on('pageerror', e => fehler.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fehler.push(m.text()); });
