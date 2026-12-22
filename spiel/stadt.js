@@ -16,29 +16,23 @@ export function materialien() {
   const lampe = new T.MeshStandardMaterial({ color: '#fff3d2', emissive: '#ffc36a', emissiveIntensity: .5, roughness: .3 });
   const markise = stoff(flaeche(256, 1.5, (u, v) => { const s = u * 4 % 1 < .5, e = rausch(u * 64, v * 64, 64) * .06, t = s ? .96 : .5; return [e, t - e, s ? .92 - e : .5 - e, s ? .84 - e : .5 - e, .9]; }), 1.6, { side: T.DoubleSide });
   const blatt = new T.MeshStandardMaterial({ ...laubK(), roughness: .6, side: T.DoubleSide, vertexColors: true }); const roh = o => { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, ...o }); return m; };
-  return { pflaster: stoff(pflaster, 2.6), putz: stoff(putz, 3.2), stein: stoff(stein, 2), platte: stoff(platte, 1.8), ziegel: stoff(ziegel, 1.9), holz: stoff(holz, 1), metall, lack, fenster, laden, lampe, markise, blatt, matt: roh(), stoffm: roh({ side: T.DoubleSide }) };
+  return { pflaster: stoff(pflaster, 2.6), putz: stoff(putz, 3.2), stein: stoff(stein, 2), platte: stoff(platte, 1.8), ziegel: stoff(ziegel, 1.9), holz: stoff(holz, 1), metall, lack, fenster, laden, lampe, markise, blatt, scheibe: Object.assign(new T.MeshPhysicalMaterial({ vertexColors: true, color: '#dff0f2', transparent: true, opacity: .16, roughness: .03, clearcoat: 1, envMapIntensity: 1.6, side: T.DoubleSide, depthWrite: false }), { userData: { ohneSchatten: true } }), glasd: new T.MeshPhysicalMaterial({ vertexColors: true, color: '#26343b', roughness: .06, clearcoat: 1, envMapIntensity: 1.5 }), matt: roh(), stoffm: roh({ side: T.DoubleSide }) };
 }
 
-export function abschnitt(M, seed, fein = true) {
-  const B = new Sammler(), r = zufall(seed), w = a => a[r() * a.length | 0], L = LANG, blaetter = [], bluete = [];
-  // Boden mit leichten Wölbungen im Licht
-  const boden = (b, x, y, mat, farbe) => { const g = new T.PlaneGeometry(b, L, 1, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, u.getX(i) * b, u.getY(i) * L); B.an(g, x, y, -L / 2, mat, farbe, [-Math.PI / 2, 0, 0]); };
-  boden(7.4, 0, 0, M.pflaster, '#d9d0c6'); boden(2.6, -5, .14, M.platte, '#d8cbb8'); boden(4.4, 5.9, .14, M.platte, '#e0d3bf');
-  for (const x of [-3.7, 3.7]) B.box(.24, .17, L, x, .075, -L / 2, M.stein, '#c9c0b2');
-  B.box(.7, .3, L, 8.3, .1, -L / 2, M.stein, '#d3c7b4'); B.box(.5, 3, L, 8.45, -1.5, -L / 2, M.stein, '#8f897d');
-  // Häuser
-  const farben = ['#e8a06f', '#efd2a0', '#d9785e', '#9cc4b4', '#f0c25e', '#e8b9a6', '#cfe0d4', '#d98f88', '#f3e3c4', '#8fb3bf'], ladenf = ['#2f6b62', '#335f7d', '#7d3b2e', '#4c6b3c', '#73808a', '#2d4a58'], dachf = ['#c4623c', '#b5532f', '#a65a40', '#c97448'];
-  let z = 0, i = 0, alt = -1; const breiten = [6.2, 7.4, 5.4, 6.8, 5.8, 7.6, 6.4, 5.2, 7, 6.6, 5.6, 6.8, 7.2]; const summe = breiten.reduce((a, b) => a + b);
-  for (const b0 of breiten) { const b = b0 * L / summe; let f; do f = r() * farben.length | 0; while (f === alt); alt = f; haus(-z - b / 2, b, 2 + (r() * 2.6 | 0), farben[f], i++); z += b; }
-  function haus(zm, b, st, farbe, nr) {
-    B.m.makeRotationY(Math.PI / 2).setPosition(-6.3, 0, zm); const h0 = 3.5, hs = 2.95, h = h0 + st * hs + .35, n = b > 6.3 ? 3 : 2, bogen = r() < .3, lf = w(ladenf), weiss = '#efe7d8';
+// Baut Häuser in den Sammler. wo: Mitte der Fassade (Matrix) oder z an der Quaistrasse
+export function hausBauer(M, B, r, blaetter, bluete, fein = true) {
+  const w = a => a[r() * a.length | 0], ladenf = ['#2f6b62', '#335f7d', '#7d3b2e', '#4c6b3c', '#73808a', '#2d4a58'], dachf = ['#c4623c', '#b5532f', '#a65a40', '#c97448'];
+  return function haus(wo, b, st, farbe, nr, opt = {}) {
+    if (wo.isMatrix4) B.m.copy(wo); else B.m.makeRotationY(Math.PI / 2).setPosition(-6.3, 0, wo); const h0 = 3.5, hs = 2.95, h = h0 + st * hs + .35, n = b > 6.3 ? 3 : 2, bogen = r() < .3, lf = opt.holz || w(ladenf), weiss = '#efe7d8';
     const s = new T.Shape(); s.moveTo(-b / 2, 0); s.lineTo(b / 2, 0); s.lineTo(b / 2, h); s.lineTo(-b / 2, h); s.closePath();
     const loch = (x, y, bw, bh, rund) => { const p = new T.Path(); p.moveTo(x - bw / 2, y); p.lineTo(x - bw / 2, y + bh); if (rund) p.absarc(x, y + bh, bw / 2, Math.PI, 0, true); else p.lineTo(x + bw / 2, y + bh); p.lineTo(x + bw / 2, y); p.closePath(); s.holes.push(p); };
     const tuerx = (r() < .5 ? -1 : 1) * (b / 2 - 1.05), lx = -Math.sign(tuerx) * .75, lb = b - 3.3; loch(tuerx, .14, 1.1, 2.3, true); loch(lx, .75, lb, 2);
     const F = []; for (let e = 0; e < st; e++) for (let k = 0; k < n; k++) { const x = (k - (n - 1) / 2) * (b / n), y = h0 + e * hs + .55; F.push([x, y]); loch(x, y, 1, bogen ? 1.45 : 1.65, bogen); }
     const g = new T.ExtrudeGeometry(s, { depth: .3, bevelEnabled: false, curveSegments: 10 }); // Farbverlauf: unten verwittert
     { const p = g.attributes.position, c = new Float32Array(p.count * 3), q = new T.Color(farbe); for (let k = 0; k < p.count; k++) { const y = p.getY(k), d = (p.getZ(k) < .15 ? .55 : 1) * mix(.8, 1, glatt(0, 4, y)); c.set([q.r * d, q.g * d, q.b * d], k * 3); } g.setAttribute('color', new T.BufferAttribute(c, 3)); }
-    g.translate(0, 0, -.3); B.add(g, M.putz); B.box(b, h, .1, 0, h / 2, -.9, M.matt, '#1a1512'); B.box(.1, h + 2, 8, -b / 2 + .05, h / 2, -4.3, M.putz, farbe); B.box(.1, h + 2, 8, b / 2 - .05, h / 2, -4.3, M.putz, farbe);
+    g.translate(0, 0, -.3); B.add(g, M.putz); B.box(b, h, .1, 0, h / 2, -.9, M.matt, '#1a1512'); for (const x of [-1, 1]) { const gi = new T.Shape(); gi.moveTo(-.02, 0); gi.lineTo(-7, 0); gi.lineTo(-7, h); gi.lineTo(-3.5, h + 3.05); gi.lineTo(-.02, h); const gg = new T.ExtrudeGeometry(gi, { depth: .12, bevelEnabled: false }); gg.rotateY(-Math.PI / 2); B.an(gg, x > 0 ? b / 2 : -b / 2 + .12, 0, 0, M.putz, farbe); }
+    B.box(b, h, .12, 0, h / 2, -6.94, M.putz, farbe);
+    if (opt.seite) for (let e = 0; e <= st; e++) for (const zz of [-2.2, -4.8]) { const x = opt.seite * (b / 2 + .03), y = e ? h0 + (e - 1) * hs + 1.35 : 1.75; B.box(.06, 1.7, 1.2, x, y, zz, M.putz, weiss); B.box(.08, 1.5, 1, x, y, zz, M.glasd, '#fff'); for (const q of [-.5, 0, .5]) B.box(.1, 1.5, .06, x, y, zz + q, M.lack, weiss); for (const q of [-.72, .1, .72]) B.box(.1, .06, 1, x, y + q, zz, M.lack, weiss); B.box(.2, .08, 1.3, x + opt.seite * .06, y - .86, zz, M.putz, weiss); for (const q of [-.82, .82]) B.box(.06, 1.5, .42, x + opt.seite * .03, y, zz + q, M.lack, lf); }
     // Sockel, Gesims, Ecksteine
     const so = [[-b / 2, Math.min(tuerx - .62, lx - lb / 2 - .1)], [Math.min(tuerx + .62, lx + lb / 2), Math.max(tuerx - .62, lx - lb / 2)], [Math.max(tuerx + .62, lx + lb / 2 + .1), b / 2]]; for (const [a, c] of so) if (c - a > .05) B.box(c - a, .75, .09, (a + c) / 2, .37, .03, M.stein, '#cbbfad'); B.box(lb, .62, .09, lx, .31, .03, M.stein, '#cbbfad');
     B.box(b, .16, .14, 0, h0 + .02, .05, M.putz, weiss); B.box(b, .07, .2, 0, h0 + .13, .08, M.putz, weiss); B.box(b + .02, .18, .22, 0, h - .1, .08, M.putz, weiss); B.box(b + .02, .1, .42, 0, h + .03, .16, M.putz, weiss);
@@ -55,18 +49,22 @@ export function abschnitt(M, seed, fein = true) {
     B.box(1.1, 2.85, .06, tuerx, 1.55, -.24, M.holz, w(['#2f5d63', '#7a3527', '#3d5a37', '#2f466b'])); for (const y of [.55, 1.3, 2]) for (const x of [-.24, .24]) B.box(.36, .5, .05, tuerx + x, y + .14, -.2, M.holz, '#8fa3a0'); B.an(new T.SphereGeometry(.035, 10, 8), tuerx + .42, 1.2, -.15, M.metall, '#e6bd5a'); B.an(new T.TorusGeometry(.63, .09, 6, 18, Math.PI), tuerx, 2.44, .02, M.stein, '#d8ccb8'); for (const x of [-.63, .63]) B.box(.18, 2.35, .12, tuerx + x, 1.27, .02, M.stein, '#d8ccb8'); B.box(1.5, .16, .45, tuerx, .08, .2, M.stein, '#cfc4b2');
     // Schaufenster mit Markise
     B.an(new T.PlaneGeometry(lb, 2), lx, 1.75, -.2, M.laden); for (let k = 0; k <= 3; k++) B.box(.08, 2, .1, lx - lb / 2 + .04 + k * (lb - .08) / 3, 1.75, -.14, M.holz, lf); for (const y of [.8, 2.72]) B.box(lb, .1, .12, lx, y, -.14, M.holz, lf); B.box(lb + .2, .34, .1, lx, 2.98, .06, M.holz, lf);
-    if (nr % 4 !== 2) { const mf = w(['#d8432e', '#23787a', '#e0a02c', '#3b6ea5']), mg = new T.PlaneGeometry(lb + .3, 1.25, 1, 6), p = mg.attributes.position, u = mg.attributes.uv; for (let k = 0; k < p.count; k++) { const t = .5 - p.getY(k) / 1.25; u.setXY(k, p.getX(k), t); p.setXYZ(k, p.getX(k), 2.95 - t * .55 - t * t * .12, .1 + t * 1.15); } mg.computeVertexNormals(); B.add(mg, M.markise, mf); for (let k = 0, m = Math.round((lb + .3) / .4); k < m; k++) { const c = new T.CircleGeometry(.2, 10, Math.PI, Math.PI); B.an(c, lx - lb / 2 - .15 + (k + .5) * (lb + .3) / m, 2.28, 1.255, M.stoffm, k % 2 ? '#f5ead6' : mf, [0, 0, 0], [(lb + .3) / m / .4, 1, 1]); } }
+    if (nr % 4 !== 2 || opt.markise) { const mf = opt.markise || w(['#d8432e', '#23787a', '#e0a02c', '#3b6ea5']), mg = new T.PlaneGeometry(lb + .3, 1.25, 1, 6), p = mg.attributes.position, u = mg.attributes.uv; for (let k = 0; k < p.count; k++) { const t = .5 - p.getY(k) / 1.25; u.setXY(k, p.getX(k), t); p.setXYZ(k, p.getX(k), 2.95 - t * .55 - t * t * .12, .1 + t * 1.15); } mg.computeVertexNormals(); B.add(mg, M.markise, mf); for (let k = 0, m = Math.round((lb + .3) / .4); k < m; k++) { const c = new T.CircleGeometry(.2, 10, Math.PI, Math.PI); B.an(c, lx - lb / 2 - .15 + (k + .5) * (lb + .3) / m, 2.28, 1.255, M.stoffm, k % 2 ? '#f5ead6' : mf, [0, 0, 0], [(lb + .3) / m / .4, 1, 1]); } }
     // Auslage und Topfpflanzen
     if (r() < .75) { for (let k = 0; k < 3; k++) { const x = lx - lb / 2 + .45 + k * .72; for (const [y, d] of [[.42, .62], [.72, .32]]) { B.box(.62, .22, .36, x, y, d, M.holz, '#c79a5e', [.25, 0, 0]); const c = w(['#e4572e', '#f3a712', '#8ab833', '#c2274b', '#f6d743']); for (let q = 0; q < 14; q++) B.an(new T.IcosahedronGeometry(.055, fein ? 1 : 0), x - .24 + (q % 5) * .12, y + .13 - (q / 5 | 0) * .02, d - .1 + (q / 5 | 0) * .1, M.lack, c); } } }
     for (const x of [tuerx - .85, tuerx + .85]) if (Math.abs(x) < b / 2 - .15) { B.an(new T.CylinderGeometry(.2, .14, .36, 16), x, .32, .42, M.matt, '#b8613d'); B.an(new T.TorusGeometry(.2, .025, 8, 20), x, .5, .42, M.matt, '#c26a44', [Math.PI / 2, 0, 0]); for (let q = 0; q < 90; q++) { const a = r() * 6.28, e = Math.acos(1 - 1.8 * r()), p = V(x + Math.cos(a) * Math.sin(e) * .3, .82 + Math.cos(e) * .32, .42 + Math.sin(a) * Math.sin(e) * .3).applyMatrix4(B.m); blaetter.push({ p, s: .1, c: w(['#4b8a3a', '#66a045', '#33702f']) }); } }
     // Dach
-    const ne = .72, dl = 5.4, df = w(dachf); B.box(b + .16, .12, dl, 0, h + .02 + Math.sin(ne) * dl / 2 - .02, .55 - Math.cos(ne) * dl / 2, M.ziegel, df, [ne, 0, 0]); B.rohr(V(-b / 2, h + .06, .55), V(b / 2, h + .06, .55), .07, M.metall, '#8d6f55'); B.rohr(V(b / 2 - .12, .2, .1), V(b / 2 - .12, h, .1), .045, M.metall, '#8d6f55');
+    const ne = .72, dl = 5.4, df = w(dachf); B.box(b + .16, .12, dl, 0, h + .02 + Math.sin(ne) * dl / 2 - .02, .55 - Math.cos(ne) * dl / 2, M.ziegel, df, [ne, 0, 0]); B.box(b + .16, .12, dl, 0, h + .02 + Math.sin(ne) * dl / 2 - .02, -7.57 + Math.cos(ne) * dl / 2, M.ziegel, df, [-ne, 0, 0]); B.rohr(V(-b / 2 - .08, h + 3.6, -3.51), V(b / 2 + .08, h + 3.6, -3.51), .13, M.ziegel, df); B.rohr(V(-b / 2, h + .06, .55), V(b / 2, h + .06, .55), .07, M.metall, '#8d6f55'); B.rohr(V(b / 2 - .12, .2, .1), V(b / 2 - .12, h, .1), .045, M.metall, '#8d6f55');
     if (r() < .6) { const x = (r() - .5) * (b - 2.4), y = h + 1.1; B.box(1.3, 1.5, 1.8, x, y + .45, -1.3, M.putz, farbe); B.an(new T.PlaneGeometry(.8, 1), x, y + .55, -.39, M.fenster); for (const q of [-.42, 0, .42]) B.box(.06, 1.04, .06, x + q, y + .55, -.37, M.lack, weiss); for (const q of [.04, 1.06]) B.box(.9, .06, .06, x, y + q, -.37, M.lack, weiss); for (const q of [-1, 1]) B.box(1.05, .09, 2.2, x + q * .4, y + 1.45, -1.2, M.ziegel, df, [0, 0, -q * .7]); }
     const kx = (r() - .5) * b * .6; B.box(.6, 1.9, .6, kx, h + 3.2, -3, M.stein, '#b0664a'); B.box(.72, .14, .72, kx, h + 4.2, -3, M.stein, '#cbb9a2'); for (const q of [-.15, .15]) B.rohr(V(kx + q, h + 4.2, -3), V(kx + q, h + 4.55, -3), .09, M.matt, '#a9553a');
     // Wirtshausschild
     if (nr % 3 === 1) { const x = tuerx - Math.sign(tuerx) * .8; B.rohr(V(x, 3.75, 0), V(x, 3.75, 1), .02, M.metall, '#2a2a2c'); B.rohr(V(x, 3.4, 0), V(x, 3.75, .5), .014, M.metall, '#2a2a2c'); B.box(.06, .52, .7, x, 3.42, .6, M.holz, lf); B.an(new T.TorusGeometry(.15, .035, 8, 20), x - .04, 3.42, .6, M.metall, '#e6bd5a', [0, Math.PI / 2, 0]); }
-    B.m.identity();
-  }
+    const d = V(0, 0, 1).transformDirection(B.m), tuer = V(tuerx, 0, 0).applyMatrix4(B.m), schild = V(lx, 2.98, .12).applyMatrix4(B.m); B.m.identity(); return { tuer, d, schild, lb, b, h };
+  };
+}
+
+// Laternen, Bäume, Bänke, Poller, Wimpel, Kisten und Schiffe entlang des Quais
+export function promenade(M, B, r, blaetter) {
   // Promenade: Laternen, Bäume, Bänke, Poller
   for (let k = 0; k < 6; k++) {
     const z0 = -k * 14 - 5, x = 4.35; const e = '#23403f'; B.an(new T.CylinderGeometry(.09, .17, .5, 12), x, .39, z0, M.metall, e); B.rohr(V(x, .6, z0), V(x, 3.7, z0), .055, M.metall, e, .04); for (const y of [.64, 1.1, 3.3]) B.an(new T.TorusGeometry(.065, .022, 8, 14), x, y, z0, M.metall, e, [Math.PI / 2, 0, 0]); B.rohr(V(x - .32, 3.45, z0), V(x + .32, 3.45, z0), .02, M.metall, e);
@@ -88,8 +86,26 @@ export function abschnitt(M, seed, fein = true) {
     B.m.makeScale(s, s, s).setPosition(x, -1.25, z0); const g = new T.PlaneGeometry(1, 1, 20, 24), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const u = p.getX(k) * 2, t = p.getY(k) + .5, br = 1.25 * Math.pow(Math.max(0, Math.sin(Math.PI * clamp(t * .72 + .2))), .7) * (1 - glatt(.75, 1, t)), a = u * 1.5708, he = 1 + .45 * t * t + .1 * (1 - t); p.setXYZ(k, Math.sin(a) * br, he - Math.pow(Math.max(0, Math.cos(a)), .7) * (he + .15), 3 - t * 6.4); } g.computeVertexNormals(); const m = M.lackDS ||= Object.assign(M.lack.clone(), { side: T.DoubleSide }); B.add(g, m, f);
     B.box(1.9, .06, 4, 0, .82, .7, M.holz, '#c08a4f'); B.box(1.2, .75, 1.6, 0, 1.2, .5, M.lack, '#f3ead8'); B.box(1.35, .08, 1.8, 0, 1.6, .5, M.holz, '#a56c38'); for (const q of [-1, 1]) for (const e of [-.4, .4]) B.box(.03, .34, .5, q * .61, 1.27, .5 + e, M.fenster); B.rohr(V(0, .8, -.9), V(0, 7, -.9), .06, M.holz, '#b8834a', .035); B.rohr(V(0, 1.95, -.9), V(0, 1.95, 2.3), .04, M.holz, '#b8834a'); B.add(schlauch([[0, 2.05, -.85, .1, .12], [0, 2.12, .6, .13, .15], [0, 2.05, 2.2, .05, .07]], 16, 10).g, M.matt, '#f4ecdc'); for (const e of [V(0, 1.4, -3.3), V(1, .9, 0), V(-1, .9, 0), V(0, 1, 2.8)]) B.rohr(e, V(0, 6.8, -.9), .009, M.metall, '#ddd', .009, 4); for (const q of [-1, 1]) B.an(new T.SphereGeometry(.17, 12, 10), q * 1.15, .55, .2, M.matt, '#f3efe6', [0, 0, 0], [1, 1.5, 1]); B.m.identity();
   }
-  const g = B.fertig(), lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, -.33, .5, .1, 0, .5, 0, .33, .5, .1, 0, 1, -.06], 3)); lg.setAttribute('normal', new T.Float32BufferAttribute([0, 0, 1, -.25, 0, 1, 0, 0, 1, .25, 0, 1, 0, .1, 1], 3)); lg.setAttribute('color', new T.Float32BufferAttribute(Array(15).fill(1), 3)); lg.setIndex([0, 2, 1, 0, 3, 2, 1, 2, 4, 2, 3, 4]);
+}
+
+export function laubNetz(M, r, blaetter, bluete, fein = true) {
+  const g = new T.Group(), lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, -.33, .5, .1, 0, .5, 0, .33, .5, .1, 0, 1, -.06], 3)); lg.setAttribute('normal', new T.Float32BufferAttribute([0, 0, 1, -.25, 0, 1, 0, 0, 1, .25, 0, 1, 0, .1, 1], 3)); lg.setAttribute('color', new T.Float32BufferAttribute(Array(15).fill(1), 3)); lg.setIndex([0, 2, 1, 0, 3, 2, 1, 2, 4, 2, 3, 4]);
   const auf = l => viele(fein ? blattGeo : blattFern, M.blatt, l.filter((_, i) => i % (fein ? 2 : 6) === 0).map(e => { const n = e.n || V(r() - .5, r(), r() - .5).normalize(), d = V(r() - .5, r() - .6, r() - .5).addScaledVector(n, .35); return { m: lage(e.p, d, n, e.s * (fein ? 2.7 : 3.9), e.s * (fein ? 2.7 : 3.9)), c: e.c }; })); g.add(auf(blaetter), auf(bluete)); return g;
+}
+
+export function abschnitt(M, seed, fein = true) {
+  const B = new Sammler(), r = zufall(seed), w = a => a[r() * a.length | 0], L = LANG, blaetter = [], bluete = [];
+  // Boden mit leichten Wölbungen im Licht
+  const boden = (b, x, y, mat, farbe) => { const g = new T.PlaneGeometry(b, L, 1, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, u.getX(i) * b, u.getY(i) * L); B.an(g, x, y, -L / 2, mat, farbe, [-Math.PI / 2, 0, 0]); };
+  boden(7.4, 0, 0, M.pflaster, '#d9d0c6'); boden(2.6, -5, .14, M.platte, '#d8cbb8'); boden(4.4, 5.9, .14, M.platte, '#e0d3bf');
+  for (const x of [-3.7, 3.7]) B.box(.24, .17, L, x, .075, -L / 2, M.stein, '#c9c0b2');
+  B.box(.7, .3, L, 8.3, .1, -L / 2, M.stein, '#d3c7b4'); B.box(.5, 3, L, 8.45, -1.5, -L / 2, M.stein, '#8f897d');
+  // Häuser
+  const farben = ['#e8a06f', '#efd2a0', '#d9785e', '#9cc4b4', '#f0c25e', '#e8b9a6', '#cfe0d4', '#d98f88', '#f3e3c4', '#8fb3bf'], haus = hausBauer(M, B, r, blaetter, bluete, fein);
+  let z = 0, i = 0, alt = -1; const breiten = [6.2, 7.4, 5.4, 6.8, 5.8, 7.6, 6.4, 5.2, 7, 6.6, 5.6, 6.8, 7.2]; const summe = breiten.reduce((a, b) => a + b);
+  for (const b0 of breiten) { const b = b0 * L / summe; let f; do f = r() * farben.length | 0; while (f === alt); alt = f; haus(-z - b / 2, b, 2 + (r() * 2.6 | 0), farben[f], i++); z += b; }
+  promenade(M, B, r, blaetter);
+  const g = B.fertig(); g.add(laubNetz(M, r, blaetter, bluete, fein)); return g;
 }
 
 export function wasser() {

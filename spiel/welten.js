@@ -3,15 +3,16 @@ import * as T from 'three';
 import { V, Sammler, flaeche, fbm, rausch, zufall, glatt, clamp, mix, viele, lage, schlauch, federGeo, leinwand, gross, laubK, nadelK, schneeK, blattFern } from './werkzeug.js';
 import { person, stoffM } from './person.js';
 import { wasser } from './stadt.js';
-const P = o => new T.MeshPhysicalMaterial(o), N = (x, y, o = 5) => { let s = 0, a = .5; for (; o--; a *= .5, x = x * 2 + 7.3, y = y * 2 + 3.1) s += a * rausch(x + 900, y + 900, 4096); return s; }, grat = (x, y, o = 6) => { let s = 0, a = .55, w = 1; for (; o--; x = x * 2.03 + 5.1, y = y * 2.03 + 1.7) { let n = 1 - Math.abs(rausch(x + 900, y + 900, 4096) * 2 - 1); n *= n * w; w = clamp(n * 1.8); s += n * a; a *= .5; } return s; };
+const P = o => new T.MeshPhysicalMaterial(o);
+export const N = (x, y, o = 5) => { let s = 0, a = .5; for (; o--; a *= .5, x = x * 2 + 7.3, y = y * 2 + 3.1) s += a * rausch(x + 900, y + 900, 4096); return s; }, grat = (x, y, o = 6) => { let s = 0, a = .55, w = 1; for (; o--; x = x * 2.03 + 5.1, y = y * 2.03 + 1.7) { let n = 1 - Math.abs(rausch(x + 900, y + 900, 4096) * 2 - 1); n *= n * w; w = clamp(n * 1.8); s += n * a; a *= .5; } return s; };
 // Flache Zweigkarte, leicht hängend
 const astG = (() => { const g = new T.PlaneGeometry(1, 1, 2, 3), p = g.attributes.position; g.translate(0, .5, 0); for (let i = 0; i < p.count; i++) p.setZ(i, -.22 * p.getY(i) ** 2 - .35 * p.getX(i) ** 2); g.computeVertexNormals(); const c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.fill(.55 + .45 * p.getY(i), i * 3, i * 3 + 3); g.setAttribute('color', new T.BufferAttribute(c, 3)); return g; })();
 let _t; const korn = () => _t ||= flaeche(512, 3, (u, v) => { const h = fbm(u, v, 12, 6), t = .78 + h * .3; return [h, t, t, t, .92]; });
-function gelaende(x0, x1, z0, z1, nx, nz, H, farbe, mat) { // farbe(x,y,z,steil) -> Color
+export function gelaende(x0, x1, z0, z1, nx, nz, H, farbe, mat) { // farbe(x,y,z,steil) -> Color
   const g = new T.PlaneGeometry(1, 1, nx, nz), p = g.attributes.position, u = g.attributes.uv; for (let j = 0, i = 0; j <= nz; j++) for (let k = 0; k <= nx; k++, i++) { const x = mix(x0, x1, k / nx), z = mix(z0, z1, j / nz); p.setXYZ(i, x, H(x, z), z); u.setXY(i, x + p.getY(i) * .75, z - p.getY(i) * .8); } g.computeVertexNormals();
   const n = g.attributes.normal, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) farbe(p.getX(i), p.getY(i), p.getZ(i), n.getY(i)).toArray(c, i * 3); g.setAttribute('color', new T.BufferAttribute(c, 3)); const m = new T.Mesh(g, mat); m.receiveShadow = true; return m;
 }
-const bodenM = (meter, e = {}) => { const k = korn(), m = new T.MeshStandardMaterial({ map: k.map.clone(), normalMap: k.normalMap.clone(), vertexColors: true, roughness: .93, ...e }); m.map.repeat.set(1 / meter, 1 / meter); m.normalMap.repeat.set(1 / meter, 1 / meter); return gross(m, .9 / meter, .22); };
+export const bodenM = (meter, e = {}) => { const k = korn(), m = new T.MeshStandardMaterial({ map: k.map.clone(), normalMap: k.normalMap.clone(), vertexColors: true, roughness: .93, ...e }); m.map.repeat.set(1 / meter, 1 / meter); m.normalMap.repeat.set(1 / meter, 1 / meter); return gross(m, .9 / meter, .22); };
 const C = c => new T.Color(c), F = (a, b, t) => C(a).lerp(C(b), clamp(t));
 const wolke = leinwand(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
 function gischt(n, groesse, wo, deck = .7) { const g = new T.BufferGeometry(), p = [], r = zufall(4); for (let i = 0; i < n; i++) p.push(...wo(r)); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const m = new T.Points(g, new T.PointsMaterial({ map: wolke, size: groesse, transparent: true, opacity: deck, depthWrite: false, color: '#fff' })); m.frustumCulled = false; return m; }

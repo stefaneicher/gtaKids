@@ -1,1 +1,13 @@
-{ "name": "losland", "private": true, "type": "module", "scripts": { "test": "node test/welten.mjs" }, "devDependencies": { "playwright": "1.49.1" } }
+{
+  "name": "losland",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/spiel.mjs && node test/welten.mjs",
+    "test:spiel": "node test/spiel.mjs",
+    "test:welten": "node test/welten.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}
