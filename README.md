@@ -2,11 +2,12 @@
 
 Ein grosses Abenteuerland für Kinder von 8 bis 10 Jahren, für Tablet und Handy.
 
+![Fliegen, fahren und entdecken in Grünau](docs/etappe4.jpg)
 ![Tauchen, Segeln und Windsurfen in Kalinos](docs/etappe3.jpg)
 ![Abfahrt in Firnwald](docs/etappe2.jpg)
 ![Velofahrt durch Klimperhafen](docs/etappe1.jpg)
 
-**Stand:** Drei Etappen sind spielbar. In Klimperhafen: Laufen, Velo, Auto und Bäckerei. In Firnwald: Gondelbahn, Ski, Snowboard und Bergpost. In Kalinos: Schwimmen, Tauchen, Schlauchboot, Segelboot und Windsurfen. Den Himmel gibt es erst als Grafikprobe.
+**Stand:** Die ganze Geschichte ist spielbar, bis zum Flug mit der Wolkenfähre. In Klimperhafen: Laufen, Velo, Auto und Bäckerei. In Firnwald: Gondelbahn, Ski, Snowboard und Bergpost. In Kalinos: Schwimmen, Tauchen, Schlauchboot, Segelboot und Windsurfen. In Grünau, dem grössten Land (1,5 mal 1,2 km ohne Laden): Velo, Autos, Traktor, Helikopter, Segelflugzeug, Fallschirm, Wildwasser, Baden, Klettern, Schloss mit Rätsel, Fluchtraum, Schule, Bauernhof und Baumhaus. Dazu 24 Schatzkisten, 12 Tiere fürs Album, Rennen, Begegnungen am Weg und jeden Tag drei neue Aufgaben. Die Weltkarte im Menü bringt dich überall hin.
 
 ## Spielen
 
@@ -18,6 +19,8 @@ Ein grosses Abenteuerland für Kinder von 8 bis 10 Jahren, für Tablet und Handy
 | Laufen, fahren | links ziehen | WASD oder Pfeile |
 | Ski, Snowboard | links ziehen, nach hinten bremst, in der Luft dreht es | WASD oder Pfeile |
 | Boote | links ziehen, nach hinten bremst | WASD oder Pfeile |
+| Helikopter, Wolkenfähre | links ziehen, blauer Knopf steigt, gelber sinkt | WASD, Leertaste steigt, Q sinkt |
+| Klettern | in Richtung des nächsten Griffs ziehen | WASD oder Pfeile |
 | Tauchen | blauer Knopf, zum Sinken halten | Leertaste, zum Sinken halten |
 | Umsehen | rechts ziehen | Maus ziehen |
 | Aktion | roter Knopf | E |
@@ -30,9 +33,9 @@ Ruckelt es? Im Menü unter «Messwerte kopieren» stehen Grafikchip, Bildrate un
 
 - `spiel/spiel.js` Ablauf, Aufträge und Steuerung, `ort.js` Stadtplan, `auto.js`, `baeckerei.js`, `person.js`, `ton.js`, `bild.js` Darstellung
 - `spiel/berg.js` Gelände, Bahn und Dorf, `bergspiel.js` Fahrgefühl und Aufträge am Berg. Der Berg lädt erst bei der ersten Fahrt
-- `spiel/bucht.js` Dorf, Meeresgrund und Boote, `buchtspiel.js` Schwimmen, Tauchen, Wind und Aufträge. Beide Welten geben ihren Grafikspeicher frei, wenn man abreist
+- `spiel/bucht.js` Dorf, Meeresgrund und Boote, `buchtspiel.js` Schwimmen, Tauchen, Wind und Aufträge. `land.js` baut Grünau, `landspiel.js` enthält Fahrzeuge, Fliegen, Klettern, Aufträge und Begegnungen, `landfragen.js` die Schulfragen. Alle Welten geben ihren Grafikspeicher frei, wenn man abreist
 - Handy und Tablet bekommen eine leichte Fassung (`LEICHT` in `werkzeug.js`, `einfach` in `bild.js`). Am Computer mit `?leicht=1` ansehen, mit `?schoen=1` abschalten
-- `npm install && npm test` spielt alle Etappen automatisch durch und prüft die vier Welten
+- `npm install && npm test` spielt alle Etappen automatisch durch und prüft die vier Welten der Grafikprobe. `node test/land.mjs fliegen` prüft nur einen Teil von Grünau
 - [Storydesign](docs/storydesign/index.html)
 
 Die 3D-Bibliothek [Three.js](https://threejs.org) liegt unter `spiel/vendor` (MIT-Lizenz). Grafik, Klänge und Musik entstehen im Code.
