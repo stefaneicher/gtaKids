@@ -56,6 +56,9 @@ export function groesse() {
   if (guete.stufe > 1) spZiel.setSize(b * pr * .5 | 0, h * pr * .5 | 0); else spZiel.setSize(4, 4); farbe.uniforms.px.value.set(1 / (b * pr), 1 / (h * pr)); K.aspect = b / h; K.fov = b < h ? 62 : 46; K.updateProjectionMatrix(); }
 // Für schwache Geräte: kleinere Schatten- und Himmelsbilder. Vor zeit() aufrufen
 export function sparsam(stark) { sonne.shadow.mapSize.setScalar(1024); wz.setSize(stark ? 256 : 512, stark ? 256 : 512); }
+// Schattenbild nur in ganzen Schattenpunkten verschieben, sonst flimmern die Kanten beim Gehen
+const obenV = V(0, 1, 0), sr = V(), su = V();
+export function schattenRaster(p) { const t = 2 * sonne.shadow.camera.right / sonne.shadow.mapSize.x; sr.crossVectors(obenV, richt).normalize(); su.crossVectors(richt, sr); const a = p.dot(sr), b = p.dot(su); p.addScaledVector(sr, Math.round(a / t) * t - a).addScaledVector(su, Math.round(b / t) * t - b); }
 // Ist auf der Leinwand wirklich etwas zu sehen? Direkt nach dem Zeichnen aufrufen
 export function istLeer() { const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, p = new Uint8Array(4); const lo = [255, 255, 255], hi = [0, 0, 0]; R.setRenderTarget(null); for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { g.readPixels(w * i / 8 | 0, h * j / 8 | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); } } return Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) < 12; }
 export function zeichne(meer) { K.updateMatrixWorld(); if (meer) spiegeln(meer); ao.enabled = guete.stufe > 1; if (guete.stufe) E.render(); else R.render(S, K); }

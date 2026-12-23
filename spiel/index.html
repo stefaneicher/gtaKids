@@ -11,6 +11,7 @@ button{min-height:48px;padding:8px 20px;border:0;border-radius:24px;background:v
 button:hover{background:#125561}button.haupt{background:var(--rot)}button.haupt:hover{background:#a92716}button[aria-pressed=true]{box-shadow:0 0 0 3px var(--gelb)}button:focus-visible{outline:3px solid var(--gelb);outline-offset:3px}
 .decke{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0f5963;z-index:9;padding:20px}h1{font-size:30px;margin:0 0 8px;line-height:1.1}h2{font-size:21px;margin:0 0 8px}p{margin:0 0 10px}
 .balken{height:14px;border-radius:7px;background:#0b3a42;overflow:hidden;margin-top:max(14px,env(safe-area-inset-top))}.balken i{display:block;height:100%;width:0;background:var(--gelb);transition:width .2s}
+#fps{position:fixed;z-index:8;left:max(14px,env(safe-area-inset-left));bottom:max(3px,env(safe-area-inset-bottom));font-size:12px;line-height:1.3;color:rgba(255,255,255,.55);text-shadow:0 0 3px rgba(0,0,0,.6);pointer-events:none;font-variant-numeric:tabular-nums}
 #menue{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));bottom:max(16px,env(safe-area-inset-bottom));width:min(390px,calc(100vw - 32px));overflow:auto;background:rgba(9,48,55,.93);border-radius:22px;padding:20px}
 #menue h1{font-size:44px}.reihe{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.reihe button{padding:8px 14px}.farbe{width:48px;padding:0;border-radius:50%}fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:6px}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:3}#hud>*{position:absolute}#hud button{pointer-events:auto}
@@ -29,6 +30,7 @@ button:hover{background:#125561}button.haupt{background:var(--rot)}button.haupt:
 <canvas id="bild" aria-label="Spielwelt"></canvas>
 <div id="laden" class="decke"><div><h1>Losland</h1><p id="stand">Klimperhafen wird gebaut …</p><div class="balken"><i id="lade"></i></div></div></div>
 <div id="menue" hidden></div>
+<div id="fps" aria-hidden="true"></div>
 <div id="hud" hidden>
 <div id="ziel"><b id="auftrag"></b><span id="weg"><svg id="pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 21 22 12 17 3 22Z" fill="currentColor"/></svg><span id="wohin"></span></span></div>
 <div id="rechts"><canvas id="karte" width="256" height="256" aria-label="Karte"></canvas><div id="punkte"></div><button id="pause">Menü</button></div>

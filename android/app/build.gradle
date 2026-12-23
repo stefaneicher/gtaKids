@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'app.losland'
     compileSdk 35
-    defaultConfig { applicationId 'app.losland'; minSdk 26; targetSdk 35; versionCode 3; versionName '0.3-berg' }
+    defaultConfig { applicationId 'app.losland'; minSdk 26; targetSdk 35; versionCode 4; versionName '0.3.1-berg' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     // Die App liefert dieselben Dateien aus wie die Browserversion
     sourceSets { main { assets.srcDirs = ['../../spiel'] } }
