@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test/spiel.mjs && node test/berg.mjs && node test/welten.mjs",
+    "test": "node test/rettung.mjs && node test/spiel.mjs && node test/berg.mjs && node test/welten.mjs",
     "test:spiel": "node test/spiel.mjs",
     "test:berg": "node test/berg.mjs",
-    "test:welten": "node test/welten.mjs"
+    "test:welten": "node test/welten.mjs",
+    "test:rettung": "node test/rettung.mjs"
   },
   "devDependencies": {
     "playwright": "1.49.1"

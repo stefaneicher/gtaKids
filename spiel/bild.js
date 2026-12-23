@@ -29,6 +29,7 @@ const wz = new T.WebGLCubeRenderTarget(1024, { type: T.HalfFloatType, generateMi
 const puffer = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 }), E = new EffectComposer(R, puffer), ao = new GTAOPass(S, K, 4, 4), schein = new UnrealBloomPass(new T.Vector2(4, 4), .2, .7, .92);
 // Umgebungsschatten in der Ferne ausblenden, dort reicht die Tiefengenauigkeit nicht
 { const m = ao.gtaoMaterial, f = '#define FRAGMENT_OUTPUT vec4(vec3(ao), 1.)'; if (!m.fragmentShader.includes(f)) console.error('GTAO-Anpassung passt nicht mehr'); m.fragmentShader = m.fragmentShader.replace(f, '#define FRAGMENT_OUTPUT vec4(vec3(mix(ao, 1., smoothstep(45., 110., -viewPos.z))), 1.)'); m.needsUpdate = true; }
+{ const m = schein.materialHighPassFilter, f = 'vec4 texel = texture2D( tDiffuse, vUv );'; if (!m.fragmentShader.includes(f)) console.error('Lichtschein-Anpassung passt nicht mehr'); m.fragmentShader = m.fragmentShader.replace(f, f + ' texel = clamp(texel, 0., 60.);'); } // ein kaputter Bildpunkt darf nicht das ganze Bild verschlucken
 ao.blendIntensity = .95; E.addPass(new RenderPass(S, K)); E.addPass(ao); E.addPass(schein); E.addPass(new OutputPass());
 const farbe = new ShaderPass({ uniforms: { tDiffuse: { value: null }, px: { value: new T.Vector2() } }, vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 v; uniform sampler2D tDiffuse; uniform vec2 px; void main(){ vec3 c=texture2D(tDiffuse,v).rgb; vec3 n=(texture2D(tDiffuse,v+vec2(px.x,0)).rgb+texture2D(tDiffuse,v-vec2(px.x,0)).rgb+texture2D(tDiffuse,v+vec2(0,px.y)).rgb+texture2D(tDiffuse,v-vec2(0,px.y)).rgb)*.25; c+=(c-n)*.35; c=clamp(c,0.,1.); c=mix(c,c*c*(3.-2.*c),.32); float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.08); c*=mix(vec3(.97,1.,1.04),vec3(1.03,1.,.97),l); vec2 q=v-.5; c*=1.-dot(q,q)*.42; gl_FragColor=vec4(c,1.); }` }); E.addPass(farbe);
 export const guete = { stufe: 2, schaerfe: 1.75 }; // 2 = alles, 1 = ohne Umgebungsschatten und Spiegelung, 0 = nur Grundbild
@@ -47,6 +48,15 @@ export let richt = V(), zt; export function zeit(n) {
   S.environmentIntensity = z.env; sonne.color.set(z.licht); sonne.intensity = z.st; S.fog = new T.FogExp2(z.nebel, z.dicht); hemi.intensity = z.hemi; R.toneMappingExposure = z.bel;
   const w = z.weite; Object.assign(sonne.shadow.camera, { left: -w, right: w, top: w, bottom: -w, near: 1, far: 90 + w * 5 }); sonne.shadow.camera.updateProjectionMatrix(); sonne.shadow.normalBias = .02 + w * .0016;
 }
-export function groesse() { const b = innerWidth, h = innerHeight; R.setPixelRatio(window.STANDBILD ? devicePixelRatio : Math.min(devicePixelRatio, guete.schaerfe)); R.setSize(b, h, false); const pr = R.getPixelRatio(); E.setPixelRatio(pr); E.setSize(b, h); spZiel.setSize(b * pr * .5 | 0, h * pr * .5 | 0); farbe.uniforms.px.value.set(1 / (b * pr), 1 / (h * pr)); K.aspect = b / h; K.fov = b < h ? 62 : 46; K.updateProjectionMatrix(); }
+const finger = matchMedia('(pointer:coarse)').matches;
+export function groesse() {
+  const b = Math.max(1, innerWidth), h = Math.max(1, innerHeight), hoechst = finger ? 1.5e6 : 3e6; // Bildpunkte begrenzen, sonst geht kleinen Geräten der Grafikspeicher aus
+  R.setPixelRatio(window.STANDBILD ? devicePixelRatio : Math.min(devicePixelRatio, guete.schaerfe, Math.sqrt(hoechst / (b * h)))); R.setSize(b, h, false); const pr = R.getPixelRatio();
+  if (guete.stufe) { E.setPixelRatio(pr); E.setSize(b, h); } else { E.setPixelRatio(1); E.setSize(4, 4); } if (guete.stufe < 2) ao.setSize(4, 4); // Zwischenbilder nur so gross wie nötig
+  if (guete.stufe > 1) spZiel.setSize(b * pr * .5 | 0, h * pr * .5 | 0); else spZiel.setSize(4, 4); farbe.uniforms.px.value.set(1 / (b * pr), 1 / (h * pr)); K.aspect = b / h; K.fov = b < h ? 62 : 46; K.updateProjectionMatrix(); }
+// Für schwache Geräte: kleinere Schatten- und Himmelsbilder. Vor zeit() aufrufen
+export function sparsam(stark) { sonne.shadow.mapSize.setScalar(1024); wz.setSize(stark ? 256 : 512, stark ? 256 : 512); }
+// Ist auf der Leinwand wirklich etwas zu sehen? Direkt nach dem Zeichnen aufrufen
+export function istLeer() { const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, p = new Uint8Array(4); const lo = [255, 255, 255], hi = [0, 0, 0]; R.setRenderTarget(null); for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { g.readPixels(w * i / 8 | 0, h * j / 8 | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); } } return Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) < 12; }
 export function zeichne(meer) { K.updateMatrixWorld(); if (meer) spiegeln(meer); ao.enabled = guete.stufe > 1; if (guete.stufe) E.render(); else R.render(S, K); }
 export { R, S, K, M, ao, sonne, hemi, leinw };

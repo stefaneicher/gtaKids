@@ -9,11 +9,11 @@ permissions:
   contents: read
 jobs:
   pruefen:
-    name: ${{ matrix.was == 'spiel' && 'Stadt durchspielen' || matrix.was == 'berg' && 'Berg durchspielen' || 'Welten prüfen' }}
+    name: ${{ matrix.was == 'spiel' && 'Stadt durchspielen' || matrix.was == 'berg' && 'Berg durchspielen' || matrix.was == 'rettung' && 'Start und Selbstrettung prüfen' || 'Welten prüfen' }}
     strategy:
       fail-fast: false
       matrix:
-        was: [spiel, berg, welten]
+        was: [spiel, berg, welten, rettung]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,7 +25,7 @@ jobs:
         env: { BROWSER_KANAL: chrome }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'bilder-${{ matrix.was }}', path: bilder }
+        with: { if-no-files-found: ignore, name: 'bilder-${{ matrix.was }}', path: bilder }
   android:
     name: Android-App bauen
     runs-on: ubuntu-latest

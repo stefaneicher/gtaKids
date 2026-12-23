@@ -35,5 +35,12 @@ button:hover{background:#125561}button.haupt{background:var(--rot)}button.haupt:
 <div id="knuepp" aria-hidden="true"><i></i></div><button id="aktion" hidden></button><button id="zweit">Sprung</button><div id="tempo" hidden></div><div id="meldung" role="status" hidden></div></div>
 <div id="back" hidden><h2 id="backt"></h2><div id="skala"><div id="gut"></div><div id="zeiger"></div></div><button id="backk" class="haupt"></button></div>
 <div id="rede" role="dialog" aria-live="polite" hidden></div>
-<script>addEventListener('error',function(e){var s=document.getElementById('stand');if(s)s.textContent='Losland konnte hier nicht starten: '+(e.message||'eine Datei fehlt')},true)</script>
-<script type="module" src="spiel.js"></script></body></html>
+<script>
+// Fehler sichtbar machen, solange das Spiel noch lädt
+function fehler(m){var l=document.getElementById('laden'),s=document.getElementById('stand');if(l.hidden)return;m=String(m||'eine Datei fehlt');s.textContent=/webgl|context/i.test(m)?'Dieser Browser stellt keine 3D-Grafik bereit. Schalte die Hardwarebeschleunigung ein oder nimm einen anderen Browser. ('+m+')':'Losland konnte hier nicht starten: '+m}
+addEventListener('error',function(e){fehler(e.message)},true);addEventListener('unhandledrejection',function(e){fehler(e.reason&&e.reason.message||e.reason)})
+</script>
+<script type="module">
+// Zuerst den Ladebildschirm zeigen, dann die schwere Arbeit
+const los=()=>import('./spiel.js').catch(e=>fehler(e.message));document.hidden?los():requestAnimationFrame(()=>setTimeout(los,30))
+</script></body></html>
