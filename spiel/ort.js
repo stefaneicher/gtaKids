@@ -1,6 +1,6 @@
 // Die Stadt: Strassennetz, Häuserzeilen, Umland und Hindernisse
 import * as T from 'three';
-import { V, Sammler, zufall, glatt, mix, leinwand, viele, lage, laubK, blattFern } from './werkzeug.js';
+import { V, Sammler, zufall, glatt, mix, leinwand, viele, lage, laubK, blattFern, kacheln } from './werkzeug.js';
 import { hausBauer, promenade, laubNetz, wasser, ferne } from './stadt.js';
 import { gelaende, bodenM, N, kabineBau } from './welten.js';
 
@@ -61,7 +61,7 @@ export async function baueOrt(M, melde) {
   const g0 = B.fertig(); g0.add(laubNetz(M, rl, lb, [{ p: V(5, 0, -5), s: .001, c: '#fff' }], true)); G.add(g0); await melde(.88, 'Hügel');
   // Umland
   const H = (x, z) => { if (x > -9 && x < 11 && z > -172 && z < -150) return -.6; const d = Math.max(-43 - x, z - 9, -162 - z, 0), im = d === 0 ? -.6 : 0, h = glatt(0, 90, d) * 26 + (N(x * .02, z * .02, 5) - .4) * 9 * glatt(4, 40, d) - .1; return mix(-7, im || h, glatt(17, 5, x)); };
-  G.add(gelaende(-330, 40, -380, 200, 150, 200, H, (x, y, z) => { const k = N(x * .05, z * .05, 5); return y < .2 && x > 0 ? farbe('#e2cf9f') : farbe('#7ea04c').lerp(farbe('#4f7f3a'), k).multiplyScalar(.75 + N(x * .3, z * .3, 3) * .5); }, bodenM(5)));
+  G.add(kacheln(gelaende(-330, 40, -380, 200, 150, 200, H, (x, y, z) => { const k = N(x * .05, z * .05, 5); return y < .2 && x > 0 ? farbe('#e2cf9f') : farbe('#7ea04c').lerp(farbe('#4f7f3a'), k).multiplyScalar(.75 + N(x * .3, z * .3, 3) * .5); }, bodenM(5))));
   { const K1 = new Sammler(), r = zufall(12), bm = new T.MeshStandardMaterial({ ...laubK(), vertexColors: true, roughness: .8, side: T.DoubleSide }), l = [], st = []; for (let q = 0; q < 22; q++) { const y = 1 - 2 * (q + .5) / 22, a = q * 2.4, s = Math.sqrt(1 - y * y), n = V(Math.cos(a) * s, y * .8 + .25, Math.sin(a) * s).normalize(); K1.add(blattFern, bm, farbe('#fff').multiplyScalar(.62 + .38 * glatt(-.8, .8, y)), lage(n.clone().multiplyScalar(.52), V(r() - .5, .8, r() - .5), n, 1.05, 1.05)); } for (let i = 0; i < 9000 && l.length < 620; i++) { const x = -250 + r() * 262, z = -300 + r() * 420, y = H(x, z), d = Math.max(-47 - x, z - 13, -166 - z); if (d < 0 || y < .4 || r() > .25 + N(x * .02 + 9, z * .02, 4)) continue; const s = 3 + r() * 2.4; l.push({ m: new T.Matrix4().compose(V(x, y + s * .85, z), new T.Quaternion().setFromAxisAngle(V(0, 1, 0), r() * 6), V(s, s, s)), c: farbe('#fff').setHSL(.25 + r() * .06, .4, .24 + r() * .1) }); st.push({ m: new T.Matrix4().compose(V(x, y + s * .25, z), new T.Quaternion(), V(1, s * .8, 1)), c: '#6d553c' }); } const m = K1.fertig().children[0], b = viele(m.geometry, bm, l), c = viele(new T.CylinderGeometry(.14, .2, 1, 6), new T.MeshStandardMaterial({ roughness: .9 }), st); b.castShadow = c.castShadow = false; G.add(b, c); }
   // Gondelbahn nach Firnwald am Ende des Quais
   const bahn = { p: V(1, 0, -158.7), kab: [], seil: null };

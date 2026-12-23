@@ -26,6 +26,7 @@ button:hover{background:#125561}button.haupt{background:var(--rot)}button.haupt:
 @media (orientation:landscape){#back{left:auto;right:calc(18px + env(safe-area-inset-right));transform:none;width:42vw;bottom:50%;transform:translateY(50%)}}
 @media (orientation:portrait) and (max-width:600px){#tempo{bottom:calc(212px + env(safe-area-inset-bottom))}#meldung{top:248px}}
 @media (max-height:430px){#karte{width:96px;height:96px}#aktion{bottom:96px}#knuepp{bottom:16px}#zweit{bottom:16px}#menue h1{font-size:32px}#rede p{font-size:17px}}
+@media (max-height:370px) and (min-width:600px){#rechts{display:grid;grid-template:'p k' auto 'm k' 1fr/auto auto;justify-items:end;align-items:start}#punkte{grid-area:p}#rechts>button{grid-area:m}#karte{grid-area:k;width:88px;height:88px}#aktion{bottom:92px;min-height:60px}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
 <canvas id="bild" aria-label="Spielwelt"></canvas>

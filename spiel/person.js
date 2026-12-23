@@ -1,13 +1,14 @@
 // Eine normale Person, frei anziehbar. Blick nach -Z
 import * as T from 'three';
-import { V, zufall, schlauch, lage, viele, flaeche, fbm, rausch, glatt, clamp, mix } from './werkzeug.js';
+import { V, zufall, schlauch, lage, viele, flaeche, fbm, rausch, glatt, clamp, mix, LEICHT, indiziere, vereinfache, leinwand } from './werkzeug.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 const lager = {}, P = o => { if (o.map || o.normalMap) return new T.MeshPhysicalMaterial(o); const k = JSON.stringify(o); return lager[k] ||= new T.MeshPhysicalMaterial(o); }, r = zufall(31);
 // Fasst feste Teile je Material zu einem Netz zusammen (Gruppen mit userData.eigen bleiben)
-export function buendeln(g) {
+let zelle = .004; // Kästchen zum Vereinfachen auf dem Handy, kleiner als jeder Gesichtszug
+export function buendeln(g, klein = .025) {
   g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), l = new Map(), weg = [];
-  (function geh(o) { for (const c of o.children) { if (c.userData.eigen || c.isInstancedMesh) continue; if (c.isMesh) { let q = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone(); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); q.applyMatrix4(inv.clone().multiply(c.matrixWorld)); if (!l.has(c.material)) l.set(c.material, []); l.get(c.material).push(q); weg.push(c); } geh(c); } })(g);
-  for (const c of weg) c.removeFromParent(); for (const [m, q] of l) { const n = new T.Mesh(mergeGeometries(q), m); n.castShadow = n.receiveShadow = true; g.add(n); } return g;
+  (function geh(o) { for (const c of o.children) { if (c.userData.eigen || c.isInstancedMesh) continue; if (c.isMesh) { let q = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone(); for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); q.applyMatrix4(inv.clone().multiply(c.matrixWorld)); if (LEICHT) { q.computeBoundingSphere(); if (q.boundingSphere.radius > klein) q = vereinfache(q, zelle); } if (!l.has(c.material)) l.set(c.material, []); l.get(c.material).push(q); weg.push(c); } geh(c); } })(g);
+  for (const c of weg) c.removeFromParent(); for (const [m, q] of l) { const n = new T.Mesh(indiziere(mergeGeometries(q)), m); n.castShadow = n.receiveShadow = true; g.add(n); } return g;
 }
 const smin = (a, b, k) => { const h = clamp(.5 + .5 * (b - a) / k); return mix(b, a, h) - k * h * (1 - h); };
 const ei = (p, c, s) => (Math.hypot((p.x - c[0]) / s[0], (p.y - c[1]) / s[1], (p.z - c[2]) / s[2]) - 1) * Math.min(...s);
@@ -28,11 +29,11 @@ export function gelenk(a, b, l1, l2, wohin) { const d = b.clone().sub(a), L = Ma
 function kopf(o, haut) {
   const g = new T.Group(), M = (geo, mat, x = 0, y = 0, z = 0, rot = [0, 0, 0], s = [1, 1, 1]) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(...rot); m.scale.set(...s); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
   const f = form([[[0, .035, .012], [.079, .09, .096]], [[0, -.04, -.03], [.058, .062, .062]], [[0, -.083, -.055], [.03, .022, .028]], [[.04, -.022, -.052], [.03, .028, .03]], [[-.04, -.022, -.052], [.03, .028, .03]], [[0, -.012, -.092], [.012, .024, .016]], [[0, -.026, -.102], [.015, .012, .013]]], .024);
-  g.add(netz(f, V(0, 0, -.01), haut, o.fein === false ? 40 : 80, o.fein === false ? 32 : 64));
+  g.add(netz(f, V(0, 0, -.01), haut, o.fein === false ? LEICHT ? 28 : 40 : LEICHT ? 52 : 80, o.fein === false ? LEICHT ? 22 : 32 : LEICHT ? 40 : 64));
   for (const s of [-1, 1]) { M(new T.SphereGeometry(.02, 18, 14), haut, s * .082, -.002, .012, [0, s * -.35, 0], [.38, 1.35, .85]); const a = new T.Group(); a.position.set(s * .031, .012, -.0735); const e = (r0, th, c, ru) => { const m = new T.Mesh(new T.SphereGeometry(r0, 24, 14, 0, 6.3, 0, th), P({ color: c, roughness: ru, clearcoat: 1 })); m.rotation.x = -Math.PI / 2; a.add(m); }; e(.0145, 3.15, '#f8f5f0', .15); e(.0147, .55, o.auge || '#4b7d8c', .08); e(.0149, .27, '#050505', .05); const lid = new T.Mesh(new T.SphereGeometry(.0158, 24, 14, 0, 6.3, 0, 1.12), haut); lid.rotation.x = .1; a.add(lid); g.add(a); M(schlauch([[s * .014, .037, -.092, .003], [s * .033, .043, -.088, .0045], [s * .052, .036, -.074, .002]], 12, 6).g, new T.MeshStandardMaterial({ color: o.haar, roughness: .9 })); }
   M(schlauch([[-.024, -.053, -.088, .002], [-.01, -.0545, -.0945, .005], [0, -.056, -.096, .0045], [.01, -.0545, -.0945, .005], [.024, -.053, -.088, .002]], 20, 8).g, P({ color: '#b5625a', roughness: .45 }));
   // Haare in Strähnen
-  const l = [], dichte = o.fein === false ? .22 : o.beweg ? .5 : 1, breit = dichte ** -.65, n = (o.kurz ? 6500 : 8500) * dichte | 0, kf = form([[[0, .035, .012], [.084, .096, .101]], [[0, -.03, .03], [.07, .06, .06]]], .03);
+  const l = [], dichte = (o.fein === false ? .22 : o.beweg ? .5 : 1) * (LEICHT ? .55 : 1), breit = dichte ** -.65, n = (o.kurz ? 6500 : 8500) * dichte | 0, kf = form([[[0, .035, .012], [.084, .096, .101]], [[0, -.03, .03], [.07, .06, .06]]], .03);
   for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, a = i * 2.399963, q = Math.sqrt(1 - y * y), d = V(Math.cos(a) * q, y, Math.sin(a) * q); if (d.z < -.35 && d.y < .62 + Math.abs(d.x) * -.2) continue; if (d.y < -.62 || d.z < .1 && d.y < -.02) continue; if ((o.helm || o.muetze) && d.y > .45) continue; const p = treffer(kf, V(0, .02, 0), d), w = V(d.x * .75, -.85 + glatt(.55, .95, d.y) * .85, d.z * .5 + .3 + glatt(.5, .9, d.y) * .8).addScaledVector(d, .2 - .42 * glatt(.25, .85, d.y) - V(d.x * .75, -.85, d.z * .5 + .3).dot(d) * .9).add(V((r() - .5) * .3, (r() - .5) * .2, (r() - .5) * .3)); l.push({ m: lage(p, w, d, (.0035 + r() * .002) * breit, (o.kurz ? .045 + r() * .025 : .075 + r() * .04) * (1 - .6 * glatt(.8, .97, d.y))), c: new T.Color(o.haar).multiplyScalar(.7 + r() * .6) }); }
   if (!o.kurz) for (let i = 0; i < 3600 * dichte; i++) { const a = r() * 6.283, q = Math.sqrt(r()), t = Math.pow(r(), .8); const x = Math.cos(a) * q * .034 * (1 - t * .45), y = -.035 - t * .23, z = .1 + Math.sin(a) * q * .03 * (1 - t * .4) + Math.sin(t * 2.6) * .035; l.push({ m: lage(V(x, y, z), V(x * 1.2, -1, .12 + (r() - .5) * .12), V(Math.cos(a), 0, Math.sin(a) + .3), .0042 * breit, .075 + r() * .035), c: new T.Color(o.haar).multiplyScalar(.7 + r() * .6) }); }
   g.add(viele(haarG, haarM, l)); if (!o.kurz) M(new T.TorusGeometry(.021, .008, 8, 20), stoffM('#d8432e'), 0, -.03, .1, [1.35, 0, 0]);
@@ -44,8 +45,10 @@ function kopf(o, haut) {
 function hand(mat, greif = 1) { const g = new T.Group(), T1 = (p) => { const m = new T.Mesh(schlauch(p, 12, 8).g, mat); m.castShadow = true; g.add(m); }; g.add(netz(form([[[0, 0, 0], [.03, .017, .04]]], .01), V(), mat, 20, 14)); for (let i = 0; i < 4; i++) { const x = -.024 + i * .016, l = [.9, 1, .96, .8][i]; T1([[x, .004, -.03, .0092], [x, .004 - .006 * greif, -.06 * l, .0085], [x, -.024 * greif, -.074 * l, .008], [x, -.04 * greif, mix(-.095, -.052, greif) * l, .0065]]); } T1([[-.024, -.002, .01, .011], [-.044, -.014, -.012, .0095], [-.03, -.034 * greif, -.038, .007]]); return g; }
 const schuhF = form([[[0, .035, .03], [.038, .042, .055]], [[0, .02, -.06], [.041, .03, .075]], [[0, .07, .035], [.036, .045, .042]]], .025);
 
+// Weicher Bodenfleck statt echtem Schatten für Leute auf dem Handy
+const fleckG = new T.PlaneGeometry(1.1, 1.1); fleckG.rotateX(-Math.PI / 2); fleckG.translate(0, .025, 0); const fleckM = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: leinwand(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(10,14,24,.55)'); g.addColorStop(1, 'rgba(10,14,24,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }) });
 // o: becken, brust, kopf (Punkte), haende[2], fuesse[2], Kleider
-export function person(o) {
+export function person(o) { zelle = o.fein === false ? .007 : .004;
   const g = new T.Group(), haut = P({ color: o.haut || '#d79a72', roughness: .56, sheen: .3, sheenColor: new T.Color('#ff8f6a'), sheenRoughness: .5, side: T.DoubleSide }), ob = stoffM(o.oben, o.jacke ? 'jacke' : 'stoff', 1), un = stoffM(o.unten, o.hose || 'jeans', 1), M = (geo, mat, wo = g) => { const m = new T.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; wo.add(m); return m; };
   const b = V(...o.becken), s = V(...o.brust), k = V(...o.kopf), a = s.clone().sub(b).normalize(), dick = o.jacke ? 1.16 : 1, L = (t, h = 0) => b.clone().lerp(s, t).add(V(0, 0, h)), A = (p, x, y) => [p.x, p.y, p.z, x * dick, y * dick];
   M(schlauch([A(b.clone().addScaledVector(a, -.12), .06, .06), A(b.clone().addScaledVector(a, -.06), .145, .115), A(L(.12, .01), .158, .122), A(L(.32), .143, .105)], 20, 28).g, un);
@@ -64,7 +67,7 @@ export function person(o) {
   const rumpf = new T.Group(); let arme = []; if (o.beweg) {
     ko.userData.eigen = true; rumpf.position.copy(b); for (const c of [...g.children]) { c.position.sub(b); rumpf.add(c); } g.add(rumpf); buendeln(ko); buendeln(rumpf);
     const obG = schlauch([[0, -.2, 0, .008], [0, -.16, 0, .04], [0, -.04, 0, .062], [0, .14, 0, .066], [0, .6, 0, .055], [0, 1.03, 0, .052]], 14, 16).g, utG = schlauch([[0, -.03, 0, .05], [0, .3, 0, .049], [0, .84, 0, .037], [0, .9, 0, .039]], 14, 16).g, eG = new T.SphereGeometry(.052, 14, 10);
-    arme = [-1, 1].map(x => { const W = (geo, m) => { const q = new T.Group(); M(geo, m, q); g.add(q); return q; }, H = buendeln(hand(haut, o.griff ?? .7)), hw = new T.Group(); H.scale.x *= x > 0 ? -1 : 1; hw.add(H); g.add(hw); return { x, o: W(obG, ob), u: W(o.kurzarm ? utG.clone().scale(.8, 1, .8) : utG, o.kurzarm ? haut : ob), e: W(eG, ob), h: hw }; });
+    arme = [-1, 1].map(x => { const W = (geo, m) => { const q = new T.Group(); M(geo, m, q); g.add(q); return q; }, H = buendeln(hand(haut, o.griff ?? .7), 0), hw = new T.Group(); H.scale.x *= x > 0 ? -1 : 1; hw.add(H); g.add(hw); return { x, o: W(obG, ob), u: W(o.kurzarm ? utG.clone().scale(.8, 1, .8) : utG, o.kurzarm ? haut : ob), e: W(eG, ob), h: hw }; });
   }
   // Beine, beweglich
   const lang = o.kurzhose ? 0 : 1, oben = schlauch([[0, -.04, 0, .076], [0, .3, 0, .079], [0, .7, 0, .063], [0, 1.03, 0, .056]], 16, 22).g, unten = schlauch([[0, -.02, 0, .054], [0, .25, 0, .056], [0, .7, 0, .043], [0, .95, 0, .046], [0, .97, 0, .036]], 18, 22).g, wade = schlauch([[0, -.02, 0, .042], [0, .28, 0, .05], [0, .7, 0, .032], [0, 1, 0, .028]], 18, 18).g, hosenrand = schlauch([[0, -.05, 0, .08], [0, .4, 0, .083], [0, .8, 0, .082], [0, .82, 0, .07]], 12, 22).g, knG = new T.SphereGeometry(lang ? .0575 : .044, 20, 16);
@@ -80,5 +83,5 @@ export function person(o) {
     g.userData.pose = p => { huefte = p.huefte || 0; b.set(...p.becken); rumpf.position.copy(b); dreh.set(-(p.neig || 0), p.dreh || 0, p.roll || 0); rumpf.rotation.copy(dreh); ko.rotation.set((p.neig || 0) * .85 + (p.nick || 0), p.schau || 0, 0);
       arme.forEach((B, i) => { const sc = V(B.x * .165, .4, -.02).applyEuler(dreh).add(b), h = p.haende[i] ? V(...p.haende[i]) : armschwung(sc, B.x, ...p.arme[i]), l = h.clone().sub(sc); if (l.length() > .505) h.copy(sc).addScaledVector(l.normalize(), .505); const e = gelenk(sc, h, .265, .25, p.ell ? V(B.x * p.ell[0], p.ell[1], p.ell[2]) : V(B.x * .5, -.5, .8)), d = h.clone().sub(e).normalize(); stelle(B.o, sc, e); stelle(B.u, e, h); B.e.position.copy(e); B.h.position.copy(h).addScaledVector(d, .03); B.h.quaternion.setFromUnitVectors(V(0, 0, -1), d); });
       g.userData.beine(V(...p.fuesse[0]), V(...p.fuesse[1]), p.vor ? V(...p.vor) : undefined, p.fneig || [0, 0]); }; }
-  g.userData.fuss = beine.map(B => B.f); g.userData.kopf = ko; if (o.fuesse && !o.beweg) g.userData.beine(V(...o.fuesse[0]), V(...o.fuesse[1]), o.knie ? V(...o.knie) : undefined); void quer; return g;
+  g.userData.fuss = beine.map(B => B.f); g.userData.kopf = ko; if (o.fuesse && !o.beweg) g.userData.beine(V(...o.fuesse[0]), V(...o.fuesse[1]), o.knie ? V(...o.knie) : undefined); void quer; if (LEICHT && o.beweg && o.fein === false) { g.traverse(c => { c.castShadow = false; }); g.add(new T.Mesh(fleckG, fleckM)); } return g;
 }

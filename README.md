@@ -24,11 +24,14 @@ Ein grosses Abenteuerland für Kinder von 8 bis 10 Jahren, für Tablet und Handy
 | Sprung, Klingel, Hupe | blauer Knopf | Leertaste |
 | Menü | «Menü» | Esc |
 
+Ruckelt es? Im Menü unter «Messwerte kopieren» stehen Grafikchip, Bildrate und Rechenzeit zum Weitergeben. Das Spiel verschickt nichts.
+
 ## Entwickeln
 
 - `spiel/spiel.js` Ablauf, Aufträge und Steuerung, `ort.js` Stadtplan, `auto.js`, `baeckerei.js`, `person.js`, `ton.js`, `bild.js` Darstellung
 - `spiel/berg.js` Gelände, Bahn und Dorf, `bergspiel.js` Fahrgefühl und Aufträge am Berg. Der Berg lädt erst bei der ersten Fahrt
 - `spiel/bucht.js` Dorf, Meeresgrund und Boote, `buchtspiel.js` Schwimmen, Tauchen, Wind und Aufträge. Beide Welten geben ihren Grafikspeicher frei, wenn man abreist
+- Handy und Tablet bekommen eine leichte Fassung (`LEICHT` in `werkzeug.js`, `einfach` in `bild.js`). Am Computer mit `?leicht=1` ansehen, mit `?schoen=1` abschalten
 - `npm install && npm test` spielt alle Etappen automatisch durch und prüft die vier Welten
 - [Storydesign](docs/storydesign/index.html)
 

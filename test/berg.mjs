@@ -4,7 +4,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 const wurzel = path.resolve(import.meta.dirname, '../spiel'), typ = { '.js': 'text/javascript', '.html': 'text/html' };
 const server = http.createServer((q, r) => fs.readFile(path.join(wurzel, path.normalize(q.url)), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': typ[path.extname(q.url)] || 'text/plain' }); r.end(d); }));
 await new Promise(f => server.listen(0, f)); fs.mkdirSync('bilder', { recursive: true });
-const b = await chromium.launch({ channel: process.env.BROWSER_KANAL, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), fehler = [], p = await b.newPage({ viewport: { width: 844, height: 390 } }); p.setDefaultTimeout(150000);
+const b = await chromium.launch({ channel: process.env.BROWSER_KANAL, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), fehler = [], p = await b.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); p.setDefaultTimeout(150000);
 p.on('pageerror', e => fehler.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) fehler.push(m.text()); else if (/^· /.test(m.text())) console.log(m.text()); });
 // Alter Spielstand aus Etappe 1, noch ohne Bergdaten
 await p.addInitScript(() => { window.STANDBILD = 1; localStorage.setItem('losland-0', JSON.stringify({ v: 1, m: 8, muenzen: 99, sterne: [1], medaillen: { Backen: 3 } })); });
