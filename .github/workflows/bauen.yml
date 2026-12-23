@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        was: [spiel, berg, bucht, land, welten, rettung]
+        was: [spiel, berg, bucht, land, tunnel, welten, rettung]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

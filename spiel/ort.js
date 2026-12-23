@@ -13,7 +13,7 @@ export function schild(text, b, h, grund = '#5a3218', schrift = '#ffe9b8') {
 // Masse der Stadt in Metern. Block 1 und 2 liegen zwischen Quai (x=0) und Marktgasse (x=-28.6)
 export const PLAN = { quai: 0, gasse: -28.6, quer: [0, -76.6, -153.2], bloecke: [[-6.3, -70.3], [-82.9, -146.9]] };
 export const hindernisse = { kasten: [], kreis: [] };
-const gehwege = [];
+export const gehwege = [];
 export function hoehe(x, z) { for (const g of gehwege) if (x > g[0] && x < g[1] && z > g[2] && z < g[3]) return .14; return 0; }
 export function schiebe(p, r, hoch = false) { // hält einen Kreis aus Wänden und Hindernissen heraus
   let t = 0; const n = V(), w = torWand('stadt', p, r); if (w) { t = 1; n.copy(w); } if (tor.innen) return t ? n : null; for (const k of hindernisse.kasten) { if (k.niedrig && hoch) continue; const cx = Math.min(Math.max(p.x, k[0]), k[1]), cz = Math.min(Math.max(p.z, k[2]), k[3]); let dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz); if (d >= r) continue; if (d < 1e-6) { const a = [p.x - k[0], k[1] - p.x, p.z - k[2], k[3] - p.z], i = a.indexOf(Math.min(...a)); dx = i < 2 ? (i ? 1 : -1) : 0; dz = i > 1 ? (i > 2 ? 1 : -1) : 0; d = -a[i]; p.x += dx * (r - d); p.z += dz * (r - d); } else { dx /= d; dz /= d; p.x += dx * (r - d); p.z += dz * (r - d); } t = Math.max(t, r - d); n.set(dx, 0, dz); }
@@ -22,18 +22,22 @@ export function schiebe(p, r, hoch = false) { // hält einen Kreis aus Wänden u
 }
 export const imHaus = (x, z, y) => inTorWand('stadt', x, y, z) || y < 9 && hindernisse.kasten.some(k => !k.niedrig && !k.offen && x > k[0] && x < k[1] && z > k[2] && z < k[3]);
 
+// Für die Ferne: Werkstoffe ohne Muster und winzige Teile zu einem einzigen zusammenlegen. Das spart viele Zeichenaufrufe
+function schlicht(B, matt) { const ziel = B.t.get(matt) || [], c = new T.Color(); for (const [m, l] of [...B.t]) { const n = l.reduce((a, g) => a + g.attributes.position.count / 3, 0); if (m === matt || m.transparent || m.emissive?.getHex() || m.map && n > 450) continue; for (const g of l) { const f = g.attributes.color; for (let i = 0; i < f.count; i++) f.setXYZ(i, f.getX(i) * m.color.r, f.getY(i) * m.color.g, f.getZ(i) * m.color.b); ziel.push(g); } B.t.delete(m); } if (ziel.length) B.t.set(matt, ziel); }
 export async function baueOrt(M, melde) {
   const G = new T.Group(), zonen = [], tueren = [], kas = hindernisse.kasten, matr = (x, z, d) => new T.Matrix4().makeRotationY(d).setPosition(x, 0, z), breit = [6.2, 7.4, 5.6, 6.8, 5.8, 7.2, 6.4], bunt = ['#e8a06f', '#efd2a0', '#d9785e', '#9cc4b4', '#f0c25e', '#e8b9a6', '#cfe0d4', '#d98f88', '#f3e3c4', '#8fb3bf']; let baeck, nr = 0;
   // Zeile: von a nach b entlang einer Achse, Fassade schaut in Richtung dreh
   const zeile = (fest, a, b, achse, dreh, o = {}) => {
     const L = Math.abs(b - a), ws = []; let s = 0; for (let i = nr; s < L - 2.8; i++) { ws.push(breit[i % 7]); s += breit[i % 7]; } const n0 = nr, seed = 40 + nr * 7; nr += ws.length;
+    // Lange Zeilen in Stücke teilen, damit nur das nahe Stück fein gezeichnet wird
+    const teile = Math.max(1, Math.round(L / 34)), von = zonen.length, gr = i => Math.min(teile - 1, i * teile / ws.length | 0);
     for (const fein of [true, false]) {
-      const B = new Sammler(), r = zufall(seed), bl = [], bu = [], haus = hausBauer(M, B, r, bl, bu, fein), fr = zufall(seed + 1); let p = 0, alt = -1;
-      ws.forEach((w0, i) => { const w = w0 * L / s, m = a + Math.sign(b - a) * (p + w / 2); p += w; let f; do f = fr() * bunt.length | 0; while (f === alt); alt = f; const erst = i === 0, letzt = i === ws.length - 1, links = achse === 'z' ? (dreh > 0 ? 1 : -1) : (dreh ? -1 : 1), steig = Math.sign(b - a) * (achse === 'z' ? -1 : 1) * links, opt = { seite: o.seiten && (erst ? -steig : letzt ? steig : 0) }, ist = o.baeckerei === i; if (ist) Object.assign(opt, { holz: '#7b4a26', markise: '#c8402c' });
+      const r = zufall(seed), fr = zufall(seed + 1); let B, bl, bu, haus, p = 0, alt = -1, k0 = 0; const neu = () => { B = new Sammler(); bl = []; bu = []; haus = hausBauer(M, B, r, bl, bu, fein); k0 = p; }, ab = k => { if (!fein) schlicht(B, M.matt); const g = B.fertig(fein); if (bl.length || bu.length) g.add(laubNetz(M, r, bl, bu.length ? bu : [{ p: V(5, 0, -5), s: .001, c: '#fff' }], fein)); g.visible = !fein; G.add(g); if (fein) zonen.push({ fein: g, von: k0, bis: p }); else zonen[von + k].grob = g; }; neu();
+      ws.forEach((w0, i) => { if (i && gr(i) !== gr(i - 1)) { ab(gr(i - 1)); neu(); } const w = w0 * L / s, m = a + Math.sign(b - a) * (p + w / 2); p += w; let f; do f = fr() * bunt.length | 0; while (f === alt); alt = f; const erst = i === 0, letzt = i === ws.length - 1, links = achse === 'z' ? (dreh > 0 ? 1 : -1) : (dreh ? -1 : 1), steig = Math.sign(b - a) * (achse === 'z' ? -1 : 1) * links, opt = { seite: o.seiten && (erst ? -steig : letzt ? steig : 0) }, ist = o.baeckerei === i; if (ist) Object.assign(opt, { holz: '#7b4a26', markise: '#c8402c' });
         const h = haus(achse === 'z' ? matr(fest, m, dreh) : matr(m, fest, dreh), w, ist ? 2 : 2 + (fr() * 2.4 | 0), ist ? '#f4dcae' : bunt[f], n0 + i, opt); if (fein) { tueren.push(h); if (ist) { baeck = h; h.baeckerei = true; } } });
-      const g = B.fertig(fein); g.add(laubNetz(M, r, bl, bu, fein)); g.visible = !fein; G.add(g); if (fein) zonen.push({ fein: g }); else zonen.at(-1).grob = g;
+      ab(teile - 1);
     }
-    const v = 7, d = V(Math.sin(dreh), 0, Math.cos(dreh)), vor = .55, z = zonen.at(-1); z.k = achse === 'z' ? [Math.min(fest - d.x * v, fest + d.x * vor), Math.max(fest - d.x * v, fest + d.x * vor), Math.min(a, b), Math.max(a, b)] : [Math.min(a, b), Math.max(a, b), Math.min(fest - d.z * v, fest + d.z * vor), Math.max(fest - d.z * v, fest + d.z * vor)]; kas.push(z.k);
+    const v = 7, d = V(Math.sin(dreh), 0, Math.cos(dreh)), vor = .55, kiste = (a, b) => achse === 'z' ? [Math.min(fest - d.x * v, fest + d.x * vor), Math.max(fest - d.x * v, fest + d.x * vor), Math.min(a, b), Math.max(a, b)] : [Math.min(a, b), Math.max(a, b), Math.min(fest - d.z * v, fest + d.z * vor), Math.max(fest - d.z * v, fest + d.z * vor)], q = Math.sign(b - a); for (const z of zonen.slice(von)) z.k = kiste(a + q * z.von, a + q * z.bis); kas.push(kiste(a, b));
   };
   const O = Math.PI / 2, [b1, b2] = PLAN.bloecke, schritte = [() => zeile(-6.3, b1[0], b1[1], 'z', O, { seiten: 1, baeckerei: 2 }), () => zeile(-22.3, b1[0], b1[1], 'z', -O, { seiten: 1 }), () => zeile(-6.3, b2[0], b2[1], 'z', O, { seiten: 1 }), () => zeile(-22.3, b2[0], b2[1], 'z', -O, { seiten: 1 }), () => zeile(-34.9, -4.6, b1[1], 'z', O), () => zeile(-34.9, b2[0], -148.6, 'z', O), () => zeile(6.3, -34.9, -6.3, 'x', Math.PI), () => zeile(-159.5, -34.9, -6.3, 'x', 0)];
   for (let i = 0; i < schritte.length; i++) { schritte[i](); await melde(.35 + i / schritte.length * .4, 'Häuser'); }
@@ -44,7 +48,7 @@ export async function baueOrt(M, melde) {
   ebene(-34.9, 3.7, -159.5, 6.3, 0, M.pflaster, '#d9d0c6');
   const weg = (x0, x1, z0, z1, f = '#d8cbb8') => { gehwege.push([x0, x1, z0, z1]); ebene(x0, x1, z0, z1, .14, M.platte, f); for (const x of [x0, x1]) B.box(.24, .17, z1 - z0, x, .075, (z0 + z1) / 2, M.stein, '#c9c0b2'); for (const z of [z0, z1]) B.box(x1 - x0, .17, .24, (x0 + x1) / 2, .075, z, M.stein, '#c9c0b2'); };
   for (const [z0, z1] of PLAN.bloecke) weg(-24.9, -3.7, z1 - 2.6, z0 + 2.6); weg(-34.9, -32.3, -70.3, 6.3); weg(-34.9, -32.3, -159.5, -82.9); weg(-32.3, -3.7, 3.7, 6.3); weg(-32.3, -3.7, -159.5, -156.9); weg(3.7, 8.3, -160, 7, '#e0d3bf');
-  B.box(.7, .3, 169, 8.3, .1, -76.6, M.stein, '#d3c7b4'); B.box(.5, 3, 169, 8.45, -1.5, -76.6, M.stein, '#8f897d'); kas.push(Object.assign([7.85, 60, -170, 20], { offen: true }));
+  B.box(.7, .3, 169, 8.3, .1, -76.6, M.stein, '#d3c7b4'); B.box(.5, 3, 169, 8.45, -1.5, -76.6, M.stein, '#8f897d'); for (const k of [[7.85, 27.5, -170, -40.5], [7.85, 27.5, -32.5, 20], [27.5, 90, -170, -51.2], [27.5, 90, -21.8, 20], [60.7, 90, -51.2, -21.8]]) kas.push(Object.assign(k, { offen: true })); // Meer, ausgespart ist der Pier
   // Abschluss der Quaistrasse: Mauer mit Hecke
   const lb = [], lu = [], rl = zufall(77); for (const z of [7.4]) { for (const [x, b] of [[-5.9, 1.4], [6.9, 2.8]]) { B.box(b, 1.5, .5, x, .75, z, M.stein, '#cbbfad'); B.box(b + .2, .14, .7, x, 1.56, z, M.stein, '#e0d5c2'); } for (const x of [7.9]) { B.box(.8, 2.1, .8, x, 1.05, z, M.stein, '#d8ccb8'); B.an(new T.SphereGeometry(.34, 18, 14), x, 2.4, z, M.stein, '#e0d5c2'); } for (let i = 0; i < 160; i++) lb.push({ p: V(5.6 + rl() * 2.6, 1.6 + rl() * .55, z + (rl() - .5) * .7), s: .12, c: farbe('#4b8a3a').multiplyScalar(.7 + rl() * .5) }); kas.push(Object.assign([-7, -5.2, z - .35, z + .35], { offen: true }), Object.assign([5.4, 9, z - .35, z + .35], { offen: true })); } G.add(portale(M, 'stadt'));
   await melde(.78, 'Quai');
