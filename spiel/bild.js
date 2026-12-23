@@ -42,12 +42,14 @@ const zeiten = {
   tag: { d: [.74, .62, .42], oben: '#2f7fd0', rand: '#cfe4ee', warm: '#ffe2b0', licht: '#ffe6c2', st: 3.7, nebel: '#cfdfe6', hemi: .35, env: .75, bel: .92, dicht: .0021, weite: 14, wolken: 1 },
   schnee: { d: [.62, .5, .3], oben: '#1f63b8', rand: '#bcd8ee', warm: '#fff0d2', licht: '#fff0da', st: 3.1, nebel: '#c3d9ec', hemi: .2, env: .55, bel: .78, dicht: .00062, weite: 17, wolken: .75 },
   bucht: { d: [.6, .72, .55], oben: '#1d6fc9', rand: '#bfe0f0', warm: '#ffeec8', licht: '#fff0d4', st: 3.6, nebel: '#c4dfec', hemi: .3, env: .7, bel: .84, dicht: .0012, weite: 75, vor: 48, wolken: .55 },
-  flug: { d: [.72, .55, .35], oben: '#2a74c8', rand: '#cadfea', warm: '#ffe6b8', licht: '#ffe8c4', st: 3.6, nebel: '#bcd4e4', hemi: .35, env: .7, bel: .9, dicht: .00085, weite: 190, vor: 175, wolken: 1 } }; zeiten.berg = { ...zeiten.schnee, weite: 24, bel: 1.02, st: 3.5, env: .7, hemi: .3 };
+  flug: { d: [.72, .55, .35], oben: '#2a74c8', rand: '#cadfea', warm: '#ffe6b8', licht: '#ffe8c4', st: 3.6, nebel: '#bcd4e4', hemi: .35, env: .7, bel: .9, dicht: .00085, weite: 190, vor: 175, wolken: 1 } }; zeiten.berg = { ...zeiten.schnee, weite: 24, bel: 1.02, st: 3.5, env: .7, hemi: .3 }; zeiten.meer = { ...zeiten.bucht, weite: 30 };
 export let richt = V(), zt; export function zeit(n) {
   const z = zt = zeiten[n], u = himmelMat.uniforms; richt = V(...z.d).normalize(); u.sonne.value.copy(richt); u.oben.value.set(z.oben); u.rand.value.set(z.rand); u.warm.value.set(z.warm); u.wolken.value = z.wolken; wk.update(R, hs); S.background = wz.texture; const alt = S.environment; S.environment = pm.fromCubemap(wz.texture).texture; alt?.dispose();
   S.environmentIntensity = z.env; sonne.color.set(z.licht); sonne.intensity = z.st; S.fog = new T.FogExp2(z.nebel, z.dicht); hemi.intensity = z.hemi; R.toneMappingExposure = z.bel;
   const w = z.weite; Object.assign(sonne.shadow.camera, { left: -w, right: w, top: w, bottom: -w, near: 1, far: 90 + w * 5 }); sonne.shadow.camera.updateProjectionMatrix(); sonne.shadow.normalBias = .02 + w * .0016;
 }
+// Unter Wasser: dichter türkisfarbener Dunst und weiches Licht, darüber wieder das normale Wetter
+export function unterWasser(an) { const z = zt; if (an) { S.fog.color.set('#127d95'); S.fog.density = .038; S.background = new T.Color('#127d95'); sonne.color.set('#c9f3ee'); sonne.intensity = z.st * .75; hemi.color.set('#8fe6ea'); hemi.groundColor.set('#7a9a80'); hemi.intensity = 1.25; S.environmentIntensity = .35; R.toneMappingExposure = 1; } else { S.fog.color.set(z.nebel); S.fog.density = z.dicht; S.background = wz.texture; sonne.color.set(z.licht); sonne.intensity = z.st; hemi.color.set('#bcd9ff'); hemi.groundColor.set('#c9a27c'); hemi.intensity = z.hemi; S.environmentIntensity = z.env; R.toneMappingExposure = z.bel; } }
 const finger = matchMedia('(pointer:coarse)').matches;
 export function groesse() {
   const b = Math.max(1, innerWidth), h = Math.max(1, innerHeight), hoechst = finger ? 1.5e6 : 3e6; // Bildpunkte begrenzen, sonst geht kleinen Geräten der Grafikspeicher aus

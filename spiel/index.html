@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de-CH"><head><meta charset="utf-8"><title>Losland</title>
-<meta name="claude:search" content="Losland, Kinder-Abenteuerspiel mit Hafenstadt und Skiberg. Laufen, Velo fahren, Brötchen backen, ausliefern, ein Auto ausleihen, mit der Gondelbahn auf den Berg, Ski und Snowboard fahren, über Schanzen springen, Bergpost verteilen. Mit Touch oder Tastatur.">
+<meta name="claude:search" content="Losland, Kinder-Abenteuerspiel mit Hafenstadt, Skiberg und griechischer Bucht. Laufen, Velo fahren, Brötchen backen, ausliefern, ein Auto ausleihen, mit der Gondelbahn auf den Berg, Ski und Snowboard fahren, über Schanzen springen, Bergpost verteilen, schwimmen, tauchen, Schlauchboot, Segelboot und Windsurfen. Mit Touch oder Tastatur.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{color-scheme:dark;--tief:#0b3a42;--rot:#c8321f;--gelb:#ffd23f;--papier:#fff8e8;--tinte:#26302f}
@@ -24,6 +24,7 @@ button:hover{background:#125561}button.haupt{background:var(--rot)}button.haupt:
 #rede{position:fixed;z-index:5;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(660px,calc(100vw - 28px));max-height:calc(100vh - 36px);overflow:auto;background:var(--papier);color:var(--tinte);border-radius:22px;padding:18px 20px}#rede h2{color:#a92716}#rede p{font-weight:600;font-size:19px}#rede .reihe{margin:0;color:#fff}
 #back{position:fixed;z-index:4;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 28px));background:rgba(9,48,55,.93);border-radius:22px;padding:16px 18px;text-align:center}#skala{position:relative;height:34px;border-radius:17px;background:#f3e2bd;overflow:hidden;margin:4px 0 14px}#gut{position:absolute;top:0;bottom:0;background:#3f9a52}#zeiger{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#1b1c1e}#back button{width:100%;min-height:64px;font-size:21px}
 @media (orientation:landscape){#back{left:auto;right:calc(18px + env(safe-area-inset-right));transform:none;width:42vw;bottom:50%;transform:translateY(50%)}}
+@media (orientation:portrait) and (max-width:600px){#tempo{bottom:calc(212px + env(safe-area-inset-bottom))}#meldung{top:248px}}
 @media (max-height:430px){#karte{width:96px;height:96px}#aktion{bottom:96px}#knuepp{bottom:16px}#zweit{bottom:16px}#menue h1{font-size:32px}#rede p{font-size:17px}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>

@@ -59,6 +59,8 @@ export class Sammler {
   }
 }
 // Schlauch entlang von Punkten [x,y,z,rx,ry]
+// Weiche Normalen auch über Dreiecke ohne gemeinsame Ecken hinweg
+export const weich = g => { g.computeVertexNormals(); const p = g.attributes.position, n = g.attributes.normal, m = new Map(), k = i => Math.round(p.getX(i) * 500) + ',' + Math.round(p.getY(i) * 500) + ',' + Math.round(p.getZ(i) * 500); for (let i = 0; i < p.count; i++) { const s = m.get(k(i)) || [0, 0, 0]; s[0] += n.getX(i); s[1] += n.getY(i); s[2] += n.getZ(i); m.set(k(i), s); } for (let i = 0; i < p.count; i++) { const [a, b, c] = m.get(k(i)), l = Math.hypot(a, b, c) || 1; n.setXYZ(i, a / l, b / l, c / l); } return g; };
 export function schlauch(p, nu = 40, nv = 20) {
   const c = new T.CatmullRomCurve3(p.map(q => V(q[0], q[1], q[2]))), r = new T.CatmullRomCurve3(p.map(q => V(q[3], q[4] ?? q[3], 0)));
   const ort = (u, v) => {

@@ -64,7 +64,7 @@ export function person(o) {
   const rumpf = new T.Group(); let arme = []; if (o.beweg) {
     ko.userData.eigen = true; rumpf.position.copy(b); for (const c of [...g.children]) { c.position.sub(b); rumpf.add(c); } g.add(rumpf); buendeln(ko); buendeln(rumpf);
     const obG = schlauch([[0, -.2, 0, .008], [0, -.16, 0, .04], [0, -.04, 0, .062], [0, .14, 0, .066], [0, .6, 0, .055], [0, 1.03, 0, .052]], 14, 16).g, utG = schlauch([[0, -.03, 0, .05], [0, .3, 0, .049], [0, .84, 0, .037], [0, .9, 0, .039]], 14, 16).g, eG = new T.SphereGeometry(.052, 14, 10);
-    arme = [-1, 1].map(x => { const W = (geo, m) => { const q = new T.Group(); M(geo, m, q); g.add(q); return q; }, H = buendeln(hand(haut, o.griff ?? .7)), hw = new T.Group(); H.scale.x *= x > 0 ? -1 : 1; hw.add(H); g.add(hw); return { x, o: W(obG, ob), u: W(utG, ob), e: W(eG, ob), h: hw }; });
+    arme = [-1, 1].map(x => { const W = (geo, m) => { const q = new T.Group(); M(geo, m, q); g.add(q); return q; }, H = buendeln(hand(haut, o.griff ?? .7)), hw = new T.Group(); H.scale.x *= x > 0 ? -1 : 1; hw.add(H); g.add(hw); return { x, o: W(obG, ob), u: W(o.kurzarm ? utG.clone().scale(.8, 1, .8) : utG, o.kurzarm ? haut : ob), e: W(eG, ob), h: hw }; });
   }
   // Beine, beweglich
   const lang = o.kurzhose ? 0 : 1, oben = schlauch([[0, -.04, 0, .076], [0, .3, 0, .079], [0, .7, 0, .063], [0, 1.03, 0, .056]], 16, 22).g, unten = schlauch([[0, -.02, 0, .054], [0, .25, 0, .056], [0, .7, 0, .043], [0, .95, 0, .046], [0, .97, 0, .036]], 18, 22).g, wade = schlauch([[0, -.02, 0, .042], [0, .28, 0, .05], [0, .7, 0, .032], [0, 1, 0, .028]], 18, 18).g, hosenrand = schlauch([[0, -.05, 0, .08], [0, .4, 0, .083], [0, .8, 0, .082], [0, .82, 0, .07]], 12, 22).g, knG = new T.SphereGeometry(lang ? .0575 : .044, 20, 16);
@@ -80,5 +80,5 @@ export function person(o) {
     g.userData.pose = p => { huefte = p.huefte || 0; b.set(...p.becken); rumpf.position.copy(b); dreh.set(-(p.neig || 0), p.dreh || 0, p.roll || 0); rumpf.rotation.copy(dreh); ko.rotation.set((p.neig || 0) * .85 + (p.nick || 0), p.schau || 0, 0);
       arme.forEach((B, i) => { const sc = V(B.x * .165, .4, -.02).applyEuler(dreh).add(b), h = p.haende[i] ? V(...p.haende[i]) : armschwung(sc, B.x, ...p.arme[i]), l = h.clone().sub(sc); if (l.length() > .505) h.copy(sc).addScaledVector(l.normalize(), .505); const e = gelenk(sc, h, .265, .25, p.ell ? V(B.x * p.ell[0], p.ell[1], p.ell[2]) : V(B.x * .5, -.5, .8)), d = h.clone().sub(e).normalize(); stelle(B.o, sc, e); stelle(B.u, e, h); B.e.position.copy(e); B.h.position.copy(h).addScaledVector(d, .03); B.h.quaternion.setFromUnitVectors(V(0, 0, -1), d); });
       g.userData.beine(V(...p.fuesse[0]), V(...p.fuesse[1]), p.vor ? V(...p.vor) : undefined, p.fneig || [0, 0]); }; }
-  g.userData.kopf = ko; if (o.fuesse && !o.beweg) g.userData.beine(V(...o.fuesse[0]), V(...o.fuesse[1]), o.knie ? V(...o.knie) : undefined); void quer; return g;
+  g.userData.fuss = beine.map(B => B.f); g.userData.kopf = ko; if (o.fuesse && !o.beweg) g.userData.beine(V(...o.fuesse[0]), V(...o.fuesse[1]), o.knie ? V(...o.knie) : undefined); void quer; return g;
 }
