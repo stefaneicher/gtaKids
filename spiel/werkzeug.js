@@ -31,6 +31,11 @@ export function flaeche(n, staerke, f) {
   return { map: tx(c, true), normalMap: tx(nn), roughnessMap: tx(r) };
 }
 export function stoff(tex, meter, extra = {}) { for (const k in tex) tex[k].repeat.set(1 / meter, 1 / meter); return gross(new T.MeshStandardMaterial({ ...tex, roughness: 1, vertexColors: true, ...extra })); }
+// Arbeit in Häppchen: Wer viel baut, fragt zwischendurch satt() und wartet mit pause() auf das nächste Bild, damit das Spiel weiterläuft
+export const luft = { ms: Infinity, t: 0, warte: [] }, satt = () => performance.now() - luft.t > luft.ms, pause = () => satt() ? new Promise(f => luft.warte.push(f)) : null;
+export const weiter = ms => { luft.ms = ms; luft.t = performance.now(); const l = luft.warte; luft.warte = []; for (const f of l) f(); };
+// Dieselbe Bau-Funktion (function*) am Stück oder in Häppchen
+export const amStueck = g => { let s; while (!(s = g.next()).done); return s.value; }, langsam = async g => { let s; while (!(s = g.next()).done) if (satt()) await pause(); return s.value; };
 export function leinwand(w, h, malen) { const c = document.createElement('canvas'); c.width = w; c.height = h; malen(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
 
 // Sammelt viele Teile und verschmilzt sie je Material zu einem Netz
@@ -45,7 +50,7 @@ export function indiziere(g) { if (g.index) return g; const A = Object.entries(g
 export function vereinfache(g, zelle) { if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, n = p.count; if (n < 90) return g; g.computeBoundingBox(); const s = g.boundingBox.getSize(V()), c = Math.min(zelle, Math.min(s.x, s.y, s.z) * .5); if (c < .001) return g; const P = new Int32Array(n * 3), N = g.attributes.normal, U = g.attributes.uv, F = g.attributes.color, w = 11, K = new Int32Array(n * w); for (let i = 0; i < n; i++) { const a = [Math.round(p.getX(i) / c), Math.round(p.getY(i) / c), Math.round(p.getZ(i) / c)]; P.set(a, i * 3); K.set(a, i * w); if (N) { K[i * w + 3] = Math.round(N.getX(i) * 1.5); K[i * w + 4] = Math.round(N.getY(i) * 1.5); K[i * w + 5] = Math.round(N.getZ(i) * 1.5); } if (U) { K[i * w + 6] = Math.round(U.getX(i) * 2); K[i * w + 7] = Math.round(U.getY(i) * 2); } if (F) { K[i * w + 8] = F.getX(i) * 12; K[i * w + 9] = F.getY(i) * 12; K[i * w + 10] = F.getZ(i) * 12; } }
   const po = erste(P, n, 3), vo = erste(K, n, w), z = []; for (let i = 0; i < n; i += 3) if (po[i] !== po[i + 1] && po[i + 1] !== po[i + 2] && po[i] !== po[i + 2]) z.push(i, i + 1, i + 2); if (!z.length) return g; const r = new T.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) { const q = a.itemSize, l = new Float32Array(z.length * q), von = k === 'position' ? po : vo; z.forEach((i, j) => { for (let e = 0; e < q; e++) l[j * q + e] = a.array[von[i] * q + e]; }); r.setAttribute(k, new T.BufferAttribute(l, q)); } return r; }
 // Grosses Gelände in Kacheln teilen, damit nur gezeichnet wird, was im Bild ist
-export function kacheln(m, n = 6) { const g = m.geometry, p = g.attributes.position, ix = g.index.array, G = new T.Group(); g.computeBoundingBox(); const b = g.boundingBox, s = b.getSize(V()), l = Array.from({ length: n * n }, () => []); for (let i = 0; i < ix.length; i += 3) l[Math.min(n - 1, (p.getX(ix[i]) - b.min.x) / s.x * n | 0) + n * Math.min(n - 1, (p.getZ(ix[i]) - b.min.z) / s.z * n | 0)].push(ix[i], ix[i + 1], ix[i + 2]); for (const k of l) if (k.length) { const q = new T.BufferGeometry(), box = new T.Box3(), v = V(); for (const [a, w] of Object.entries(g.attributes)) q.setAttribute(a, w); q.setIndex(k); for (const i of k) box.expandByPoint(v.fromBufferAttribute(p, i)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new T.Sphere()); const o = new T.Mesh(q, m.material); o.receiveShadow = m.receiveShadow; o.castShadow = m.castShadow; G.add(o); } return G; }
+export const kacheln = (m, n) => amStueck(kachelnG(m, n)); export function* kachelnG(m, n = 6) { const g = m.geometry, p = g.attributes.position, ix = g.index.array, G = new T.Group(); g.computeBoundingBox(); const b = g.boundingBox, s = b.getSize(V()), l = Array.from({ length: n * n }, () => []); for (let i = 0; i < ix.length; i += 3) l[Math.min(n - 1, (p.getX(ix[i]) - b.min.x) / s.x * n | 0) + n * Math.min(n - 1, (p.getZ(ix[i]) - b.min.z) / s.z * n | 0)].push(ix[i], ix[i + 1], ix[i + 2]); for (const k of l) if (k.length) { yield; const q = new T.BufferGeometry(), box = new T.Box3(), v = V(); for (const [a, w] of Object.entries(g.attributes)) q.setAttribute(a, w); q.setIndex(k); for (const i of k) box.expandByPoint(v.fromBufferAttribute(p, i)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new T.Sphere()); const o = new T.Mesh(q, m.material); o.receiveShadow = m.receiveShadow; o.castShadow = m.castShadow; G.add(o); } return G; }
 export class Sammler {
   constructor() { this.t = new Map(); this.m = new T.Matrix4(); }
   add(geo, mat, farbe = '#fff', m) {
@@ -66,8 +71,9 @@ export class Sammler {
     const m = new T.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1)); return this.add(g, mat, farbe, m);
   }
   an(geo, x, y, z, mat, farbe, rot = [0, 0, 0], s = [1, 1, 1]) { return this.add(geo, mat, farbe, new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(...rot)), V(...s))); }
-  fertig(schatten = true) {
-    const g = new T.Group(); for (const [mat, l] of this.t) { const m = new T.Mesh(indiziere(mergeGeometries(LEICHT ? l.map(q => vereinfache(q, schatten ? .035 : .12)) : l)), mat); m.castShadow = schatten && !mat.userData.ohneSchatten; m.receiveShadow = true; g.add(m); } return g;
+  fertig(schatten = true) { return amStueck(this.fertigG(schatten)); }
+  *fertigG(schatten = true) {
+    const g = new T.Group(); for (const [mat, l] of this.t) { const t = []; for (const q of l) { t.push(LEICHT ? vereinfache(q, schatten ? .035 : .12) : q); yield; } const z = mergeGeometries(t); yield; const m = new T.Mesh(indiziere(z), mat); m.castShadow = schatten && !mat.userData.ohneSchatten; m.receiveShadow = true; g.add(m); yield; } return g;
   }
 }
 // Schlauch entlang von Punkten [x,y,z,rx,ry]

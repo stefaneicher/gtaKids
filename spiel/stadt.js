@@ -108,8 +108,8 @@ export function abschnitt(M, seed, fein = true) {
   const g = B.fertig(); g.add(laubNetz(M, r, blaetter, bluete, fein)); return g;
 }
 
-export function wasser() {
-  const t = flaeche(512, 5, (u, v) => { const h = fbm(u, v, 6, 5); return [h, .5, .5, .5, .5]; }).normalMap; t.repeat.set(90, 90);
+let wellen; export function wasser() {
+  wellen ||= flaeche(512, 5, (u, v) => { const h = fbm(u, v, 6, 5); return [h, .5, .5, .5, .5]; }).normalMap; const t = wellen.clone(); t.repeat.set(90, 90);
   const spiegel = { t: { value: null }, g: { value: new T.Vector2(1, 1) }, an: { value: 0 } }, m = new T.MeshPhysicalMaterial({ color: '#0d5560', roughness: .1, metalness: 0, normalMap: t, normalScale: new T.Vector2(.55, .55), envMapIntensity: 1.15, ior: 1.33 }), uhr = { value: 0 };
   m.onBeforeCompile = s => { s.uniforms.uZeit = uhr; s.uniforms.uSp = spiegel.t; s.uniforms.uGr = spiegel.g; s.uniforms.uAn = spiegel.an; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uZeit, uAn; uniform sampler2D uSp; uniform vec2 uGr;').replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;', '').replace('#include <normal_fragment_maps>', `vec3 mapN = (texture2D(normalMap, vNormalMapUv + vec2(uZeit*.021,uZeit*.013)).xyz + texture2D(normalMap, vNormalMapUv*.37 - vec2(uZeit*.009,-uZeit*.011)).xyz) - 1.0; mapN.xy *= normalScale; normal = normalize( tbn * mapN );`).replace('#include <opaque_fragment>', `if(uAn>.5){ vec3 wn=inverseTransformDirection(normal,viewMatrix); vec2 q=gl_FragCoord.xy/uGr; q.y=1.-q.y; q+=wn.xz*vec2(.16,-.26); vec3 sp=texture2D(uSp,clamp(q,.002,.998)).rgb; float fr=.03+.97*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.); outgoingLight=mix(outgoingLight,sp,clamp(fr*.8,0.,.62)); }
 #include <opaque_fragment>`); };
