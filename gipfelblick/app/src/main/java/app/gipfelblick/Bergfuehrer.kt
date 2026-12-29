@@ -1,7 +1,9 @@
 package app.gipfelblick
 
+import android.util.Log
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.core.JsonValue
+import com.anthropic.core.Timeout
 import com.anthropic.errors.AnthropicException
 import com.anthropic.errors.AnthropicIoException
 import com.anthropic.errors.AnthropicServiceException
@@ -30,7 +32,7 @@ class KiFehler(text: String) : Exception(text)
 
 /** Gespräch mit Claude. Der Verlauf wächst nur hinten an, bei einem Fehler wird die letzte Frage zurückgenommen. */
 class Bergfuehrer(schluessel: String, adresse: String? = null) {
-    private val client = AnthropicOkHttpClient.builder().apiKey(schluessel).timeout(Duration.ofMinutes(2))
+    private val client = AnthropicOkHttpClient.builder().apiKey(schluessel).timeout(Timeout.builder().connect(Duration.ofSeconds(10)).read(Duration.ofMinutes(2)).request(Duration.ofMinutes(4)).build()).maxRetries(1)
         .apply { if (adresse != null) baseUrl(adresse) }.build()
     private val verlauf = mutableListOf<BetaMessageParam>()
 
@@ -71,6 +73,7 @@ class Bergfuehrer(schluessel: String, adresse: String? = null) {
             }
             throw KiFehler("Das hat zu viele Schritte gebraucht. Bitte frag einfacher.")
         } catch (e: Exception) {
+            if (e is AnthropicException) Log.w("Bergfuehrer", "Anfrage gescheitert", e)
             while (verlauf.size > vorher) verlauf.removeAt(verlauf.lastIndex)
             throw when (e) {
                 is UnauthorizedException -> KiFehler("Der API-Schlüssel wird nicht akzeptiert. Bitte in den Einstellungen prüfen.")

@@ -54,7 +54,7 @@ fun Titel(text: String, farbe: Color = Schnee, gross: Int = 20) = Text(text, col
 
 @Composable
 fun Knopf(text: String, modifier: Modifier = Modifier, zeichen: ImageVector? = null, stark: Boolean = false, an: Boolean = true, klick: () -> Unit) =
-    Surface(onClick = klick, enabled = an, modifier = modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(8.dp), color = if (stark) Signal else Stufe, contentColor = if (stark) Nacht else Schnee) {
+    Surface(onClick = klick, enabled = an, modifier = modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(8.dp), color = (if (stark) Signal else Stufe).copy(alpha = if (an) 1f else 0.4f), contentColor = if (stark) Nacht else Schnee) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
             if (zeichen != null) Icon(zeichen, null, Modifier.size(20.dp))
             Text(text, fontFamily = Schmal, fontWeight = FontWeight.Bold, fontSize = 16.sp)

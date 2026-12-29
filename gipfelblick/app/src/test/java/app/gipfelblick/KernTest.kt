@@ -112,6 +112,15 @@ class KernTest {
         assertEquals(3967.5, Overpass.hoehe("3967,5")!!, 0.0)
     }
 
+    @Test fun `Seil haengt gerade zwischen den Masten`() {
+        // Von der Ebene auf die Mauer: in der Mitte halb so hoch, obwohl der Boden dort flach ist
+        val bahn = Objekt("b", Art.BAHN, "Bahn", listOf(nord(3250.0), nord(5250.0)))
+        val o = Szene.baue(hier, 1002.0, gelaende, listOf(bahn)).objekte[0]
+        val mitte = (0 until o.punkte).minBy { abs(o.xyz[it * 3 + 1] - 4250) }
+        assertEquals(507.0, o.xyz[mitte * 3 + 2] + Geo.absenkung(4250.0), 45.0)
+        assertEquals(2000.0, o.hoehe, 1.0)
+    }
+
     @Test fun `Szene, Suche und Lagebericht`() {
         val s = Szene.baue(hier, 1002.0, gelaende, Overpass.lies(karte))
         assertEquals(3, s.objekte.size)

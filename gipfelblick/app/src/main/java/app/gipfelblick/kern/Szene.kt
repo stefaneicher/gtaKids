@@ -49,10 +49,11 @@ class Szene(val ort: Ort, val augHoehe: Double, val objekte: List<SzenenObjekt>,
             val xyz = DoubleArray(linie.size * 3)
             val frei = BooleanArray(linie.size)
             var hoechste = 0.0
+            val seil = if (o.art == Art.BAHN) seilhoehen(linie, o.linie, g, ueber) else null
             linie.forEachIndexed { i, p ->
                 val modell = g.hoehe(p.lat, p.lon)
-                val h = o.hoehe ?: if (modell.isNaN()) return null else modell + ueber
-                hoechste = max(hoechste, h - if (o.hoehe == null) ueber else 0.0)
+                val h = o.hoehe ?: if (modell.isNaN()) return null else seil?.get(i) ?: (modell + ueber)
+                hoechste = max(hoechste, o.hoehe ?: modell)
                 val v = Geo.enu(sicht.ort, sicht.augHoehe, p, h)
                 xyz[i * 3] = v.e; xyz[i * 3 + 1] = v.n; xyz[i * 3 + 2] = v.u
                 frei[i] = sicht.frei(v, if (o.art == Art.PISTE) 0.3 else 0.12)
@@ -61,6 +62,20 @@ class Szene(val ort: Ort, val augHoehe: Double, val objekte: List<SzenenObjekt>,
             val mitte = linie.size / 2
             val anker = linie.indices.filter { frei[it] }.minByOrNull { abs(it - mitte) } ?: mitte
             return SzenenObjekt(o, xyz, frei, hoechste, anker)
+        }
+
+        /** Das Seil hängt gerade zwischen den eingezeichneten Masten und Stationen, statt jeder Mulde zu folgen. */
+        private fun seilhoehen(linie: List<Ort>, masten: List<Ort>, g: Gelaende, ueber: Double): List<Double> {
+            fun strecke(l: List<Ort>) = l.zipWithNext { a, b -> Geo.distanz(a, b) }.runningFold(0.0) { s, d -> s + d }
+            val wo = strecke(masten)
+            val hoch = masten.map { g.hoehe(it.lat, it.lon) + ueber }
+            val hier = strecke(linie)
+            return linie.mapIndexed { i, p ->
+                val s = hier[i] / hier.last() * wo.last()
+                val k = (1 until wo.size).firstOrNull { wo[it] >= s } ?: wo.lastIndex
+                val t = ((s - wo[k - 1]) / (wo[k] - wo[k - 1]).coerceAtLeast(1e-6)).coerceIn(0.0, 1.0)
+                max(hoch[k - 1] * (1 - t) + hoch[k] * t, g.hoehe(p.lat, p.lon) + 3)
+            }
         }
 
         /** Lange Abschnitte teilen, damit die Linie dem Gelände folgt, sehr kurze auslassen. */
