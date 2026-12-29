@@ -13,10 +13,7 @@ data class KachelNr(val z: Int, val x: Int, val y: Int)
 /** Höhenmodell aus Terrarium-Kacheln: fein in der Nähe, grob bis zum Horizont. */
 class Gelaende(private val kacheln: Map<KachelNr, FloatArray>) {
 
-    fun hoehe(lat: Double, lon: Double): Double {
-        val fein = lies(FEIN, lat, lon)
-        return if (fein.isNaN()) lies(GROB, lat, lon) else fein
-    }
+    fun hoehe(lat: Double, lon: Double) = Leser().hoehe(lat, lon)
 
     /**
      * Das Modell glättet Grate und Spitzen, am Männlichen fehlen über 100 m. An vermessenen Gipfeln wird es
@@ -29,7 +26,7 @@ class Gelaende(private val kacheln: Map<KachelNr, FloatArray>) {
             if (o.art != Art.GIPFEL || o.hoehe == null) continue
             val p = o.linie[0]
             for (z in intArrayOf(FEIN, GROB)) {
-                val fehlt = o.hoehe - lies(z, p.lat, p.lon)
+                val fehlt = o.hoehe - Stufe(z).lies(p.lat, p.lon)
                 if (fehlt.isNaN() || fehlt !in 3.0..300.0) continue
                 val px = weltX(z, p.lon) * 256 - 0.5
                 val py = weltY(z, p.lat) * 256 - 0.5
@@ -50,35 +47,44 @@ class Gelaende(private val kacheln: Map<KachelNr, FloatArray>) {
         return Gelaende(neu)
     }
 
-    private fun lies(z: Int, lat: Double, lon: Double): Double {
-        // Werte gelten für die Pixelmitte
-        val px = weltX(z, lon) * 256 - 0.5
-        val py = weltY(z, lat) * 256 - 0.5
-        val x0 = floor(px).toInt()
-        val y0 = floor(py).toInt()
-        val fx = px - x0
-        val fy = py - y0
-        val a = pixel(z, x0, y0)
-        val b = pixel(z, x0 + 1, y0)
-        val c = pixel(z, x0, y0 + 1)
-        val d = pixel(z, x0 + 1, y0 + 1)
-        return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+    /** Merkt sich je Stufe die letzte Kachel, weil Nachbarabfragen fast immer dieselbe treffen. Einer pro Thread. */
+    inner class Leser {
+        private val fein = Stufe(FEIN)
+        private val grob = Stufe(GROB)
+
+        fun hoehe(lat: Double, lon: Double): Double {
+            val h = fein.lies(lat, lon)
+            return if (h.isNaN()) grob.lies(lat, lon) else h
+        }
     }
 
-    // Aufeinanderfolgende Abfragen treffen fast immer dieselbe Kachel
-    private class Letzte(val z: Int, val x: Int, val y: Int, val werte: FloatArray?)
-    @Volatile private var letzte = Letzte(-1, 0, 0, null)
+    private inner class Stufe(private val z: Int) {
+        private var kx = Int.MIN_VALUE
+        private var ky = 0
+        private var werte: FloatArray? = null
 
-    private fun pixel(z: Int, px: Int, py: Int): Double {
-        val kx = px shr 8
-        val ky = py shr 8
-        var l = letzte
-        if (l.z != z || l.x != kx || l.y != ky) {
-            l = Letzte(z, kx, ky, kacheln[KachelNr(z, kx, ky)])
-            letzte = l
+        fun lies(lat: Double, lon: Double): Double {
+            // Werte gelten für die Pixelmitte
+            val px = weltX(z, lon) * 256 - 0.5
+            val py = weltY(z, lat) * 256 - 0.5
+            val x = floor(px).toInt()
+            val y = floor(py).toInt()
+            val a = pixel(x, y)
+            if (a.isNaN()) return a
+            val fx = px - x
+            val fy = py - y
+            return (a * (1 - fx) + pixel(x + 1, y) * fx) * (1 - fy) + (pixel(x, y + 1) * (1 - fx) + pixel(x + 1, y + 1) * fx) * fy
         }
-        val w = l.werte ?: return Double.NaN
-        return w[(py and 255) * 256 + (px and 255)].toDouble()
+
+        private fun pixel(px: Int, py: Int): Double {
+            if (px shr 8 != kx || py shr 8 != ky) {
+                kx = px shr 8
+                ky = py shr 8
+                werte = kacheln[KachelNr(z, kx, ky)]
+            }
+            val w = werte ?: return Double.NaN
+            return w[(py and 255) * 256 + (px and 255)].toDouble()
+        }
     }
 
     companion object {
