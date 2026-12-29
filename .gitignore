@@ -4,7 +4,3 @@ bilder/
 android/.gradle/
 android/**/build/
 android/local.properties
-gipfelblick/.gradle/
-gipfelblick/**/build/
-gipfelblick/local.properties
-gipfelblick/.kotlin/

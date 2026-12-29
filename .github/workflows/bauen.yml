@@ -40,24 +40,3 @@ jobs:
         working-directory: android
       - uses: actions/upload-artifact@v4
         with: { name: losland-android, path: android/app/build/outputs/apk/debug/app-debug.apk, if-no-files-found: error }
-  gipfelblick:
-    name: Gipfelblick prüfen und bauen
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.14.3' }
-      - run: gradle --no-daemon testDebugUnitTest assembleDebug
-        working-directory: gipfelblick
-      - uses: actions/upload-artifact@v4
-        with: { name: gipfelblick-android, path: gipfelblick/app/build/outputs/apk/debug/app-debug.apk, if-no-files-found: error }
-      # Prüft die Abfrage bei OpenStreetMap mit echten Daten. Ein Ausfall dort soll den Bau nicht stoppen.
-      - run: set -o pipefail; mkdir -p bilder && GIPFEL_BILDER=$PWD/bilder gradle --no-daemon testDebugUnitTest --tests '*AussichtTest' --info | grep -E 'Hinweis|Karte:|Szene in|sichtbar=|FAILED|BUILD|Assertion'
-        working-directory: gipfelblick
-        continue-on-error: true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: gipfelblick-aussicht, path: gipfelblick/bilder, if-no-files-found: ignore }

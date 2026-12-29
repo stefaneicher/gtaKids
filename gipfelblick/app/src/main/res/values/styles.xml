@@ -1,5 +1,0 @@
-<resources>
-    <style name="Gipfelblick" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0E1B2A</item>
-    </style>
-</resources>
