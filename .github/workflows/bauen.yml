@@ -54,3 +54,10 @@ jobs:
         working-directory: gipfelblick
       - uses: actions/upload-artifact@v4
         with: { name: gipfelblick-android, path: gipfelblick/app/build/outputs/apk/debug/app-debug.apk, if-no-files-found: error }
+      # Prüft die Abfrage bei OpenStreetMap mit echten Daten. Ein Ausfall dort soll den Bau nicht stoppen.
+      - run: mkdir -p bilder && GIPFEL_BILDER=$PWD/bilder gradle --no-daemon testDebugUnitTest --tests '*AussichtTest' --info | grep -E 'Hinweis|Szene in|sichtbar=|FAILED|BUILD|Error'
+        working-directory: gipfelblick
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: gipfelblick-aussicht, path: gipfelblick/bilder, if-no-files-found: ignore }

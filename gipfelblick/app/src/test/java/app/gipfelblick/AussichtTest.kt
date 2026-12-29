@@ -27,6 +27,8 @@ class AussichtTest {
         val d = Daten(RuntimeEnvironment.getApplication())
         val a = AUSSICHTEN[0]
         val (roh, o) = runBlocking { d.gelaende(a.ort) to d.objekte(a.ort) }
+        // Die rohe Karte mitgeben, daraus entsteht das mitgelieferte Paket
+        File(RuntimeEnvironment.getApplication().filesDir, "karten").listFiles { f -> f.name.startsWith("o_") }?.forEach { it.copyTo(File(ordner, it.name), true) }
         val g = roh.mitGipfeln(o.objekte)
         println("Hinweis: ${o.hinweis}, Objekte: ${o.objekte.groupingBy { it.art }.eachCount()}")
         val t = System.nanoTime()
@@ -45,7 +47,7 @@ class AussichtTest {
         fun male(name: String, b: Int, h: Int, az: Double, ne: Double, live: Boolean, ziel: String?, leer: Boolean = false) {
             val bild = Bitmap.createBitmap(b, h, Bitmap.Config.ARGB_8888)
             val blick = Blick(Blick.matrix(az, ne), Blick.brennweite(0.62, b, h, 1.0), b, h)
-            Zeichner(2.75f).zeichne(Canvas(bild), s, p, blick, Optionen(live, if (leer) emptySet() else Art.entries.toSet(), ziel?.let { s.suche(it).first() }, emptySet(), true, 300f, 250f, !leer), 1.0)
+            Zeichner(2.75f).zeichne(Canvas(bild), s, p, blick, Optionen(live, if (leer) emptySet() else Art.entries.toSet(), ziel?.let { s.suche(it).firstOrNull() }, emptySet(), true, 300f, 250f, !leer), 1.0)
             File(ordner, name).outputStream().use { bild.compress(Bitmap.CompressFormat.JPEG, 88, it) }
         }
         male("sued.jpg", 1080, 2280, 160.0, 3.0, false, null)
