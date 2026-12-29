@@ -33,14 +33,19 @@ class Szene(val ort: Ort, val augHoehe: Double, val objekte: List<SzenenObjekt>,
                 else -> return@mapNotNull null
             }
             o to note
-        }.sortedWith(compareBy({ it.second }, { it.first.objekt.art }, { !it.first.sichtbar }, { it.first.distanz })).map { it.first }.distinctBy { it.objekt.art to it.objekt.name }
+        }.sortedWith(compareBy({ it.second }, { it.first.objekt.art }, { !it.first.sichtbar && it.first.objekt.art != Art.GIPFEL }, { -it.first.rang })).map { it.first }.distinctBy { it.objekt.art to it.objekt.name }
     }
 
     companion object {
-        fun baue(ort: Ort, augHoehe: Double, gelaende: Gelaende, daten: List<Objekt>): Szene {
+        /** Der Gipfel mit diesem Namen aus der Karte, falls er in der Nähe liegt. Sonst bleibt der Ort. */
+        fun aufGipfel(ort: Ort, name: String, daten: List<Objekt>): Ort =
+            daten.filter { it.art == Art.GIPFEL && it.name.contains(name, true) }.map { it.linie[0] }
+                .filter { Geo.distanz(ort, it) < 1500 }.minByOrNull { Geo.distanz(ort, it) } ?: ort
+
+        fun baue(ort: Ort, augHoehe: Double, gelaende: Gelaende, daten: List<Objekt>, mitBild: Boolean = true): Szene {
             val sicht = Sicht(gelaende, ort, augHoehe)
             val objekte = daten.mapNotNull { rechne(it, sicht, gelaende) }
-            return Szene(ort, augHoehe, objekte, sicht.panorama())
+            return Szene(ort, augHoehe, objekte, sicht.panorama(mitBild))
         }
 
         private fun rechne(o: Objekt, sicht: Sicht, g: Gelaende): SzenenObjekt? {

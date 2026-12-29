@@ -49,10 +49,11 @@ class Sicht(private val gelaende: Gelaende, val ort: Ort, val augHoehe: Double) 
         return true
     }
 
-    fun panorama(): Panorama {
+    /** Ohne [mitBild] nur die Horizontlinie. Das reicht für die Kamera und ist viel schneller. */
+    fun panorama(mitBild: Boolean = true): Panorama {
         val b = Panorama.BREITE
         val zeilen = Panorama.HOEHE
-        val pixel = IntArray(b * zeilen)
+        val pixel = IntArray(if (mitBild) b * zeilen else 0)
         val horizont = FloatArray(b)
         // Je zehn Grad ein Paket, verteilt auf alle Kerne
         IntStream.range(0, 36).parallel().forEach { paket ->
@@ -69,11 +70,13 @@ class Sicht(private val gelaende: Gelaende, val ort: Ort, val augHoehe: Double) 
                 val steigung = (h - augHoehe - Geo.absenkung(d)) / d
                 if (steigung > hoch) {
                     hoch = steigung
-                    val neu = ((Panorama.OBEN - grad(atan(steigung))) * Panorama.PRO_GRAD).toInt().coerceIn(0, zeilen)
-                    if (neu < zeile) {
-                        val c = farbe(g, se * d, sn * d, h, d)
-                        for (z in neu until zeile) pixel[z * b + sp] = c
-                        zeile = neu
+                    if (mitBild) {
+                        val neu = ((Panorama.OBEN - grad(atan(steigung))) * Panorama.PRO_GRAD).toInt().coerceIn(0, zeilen)
+                        if (neu < zeile) {
+                            val c = farbe(g, se * d, sn * d, h, d)
+                            for (z in neu until zeile) pixel[z * b + sp] = c
+                            zeile = neu
+                        }
                     }
                 }
                 d += max(25.0, d * 0.01)

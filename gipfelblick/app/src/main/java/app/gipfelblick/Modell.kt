@@ -96,7 +96,7 @@ class Modell(app: Application) : AndroidViewModel(app) {
         ortsname = a.name
         virtuellAz = a.blick
         virtuellNeigung = 2.0
-        lade(a.ort, null)
+        lade(a.ort, null, a.name)
     }
 
     private fun leeren() {
@@ -120,21 +120,23 @@ class Modell(app: Application) : AndroidViewModel(app) {
     private fun hoeheUeberMeer(l: Location) =
         if (Build.VERSION.SDK_INT >= 34 && l.hasMslAltitude() && l.mslAltitudeAccuracyMeters < 15) l.mslAltitudeMeters else null
 
-    private fun lade(ort: Ort, gemessen: Double?) {
+    private fun lade(start: Ort, gemessen: Double?, gipfel: String? = null) {
         laden?.cancel()
         laedt = true
         if (szene == null) hinweis = null
         laden = viewModelScope.launch {
             try {
-                val roh = daten.gelaende(ort)
-                val d = geladen?.takeIf { it.hinweis == null && Geo.distanz(it.mitte, ort) < 5_000 } ?: daten.objekte(ort).also { geladen = it }
+                val roh = daten.gelaende(start)
+                val d = geladen?.takeIf { it.hinweis == null && Geo.distanz(it.mitte, start) < 5_000 } ?: daten.objekte(start).also { geladen = it }
+                val ort = if (gipfel != null) Szene.aufGipfel(start, gipfel, d.objekte) else start
                 val g: Gelaende = withContext(Dispatchers.Default) { roh.mitGipfeln(d.objekte) }
                 val boden = g.hoehe(ort.lat, ort.lon) + 2
                 // In der Gondel oder auf dem Turm hängt man über dem Boden
                 val auge = if (gemessen != null && gemessen > boden + 15) gemessen else boden
                 val (s, b) = withContext(Dispatchers.Default) {
-                    val s = Szene.baue(ort, auge, g, d.objekte)
-                    s to if (modus == Modus.VIRTUELL) PanoramaBild(s.panorama) else null
+                    val mitBild = modus == Modus.VIRTUELL
+                    val s = Szene.baue(ort, auge, g, d.objekte, mitBild)
+                    s to if (mitBild) PanoramaBild(s.panorama) else null
                 }
                 fun wieder(o: SzenenObjekt?) = o?.let { alt -> s.objekte.firstOrNull { it.objekt.id == alt.objekt.id } }
                 ziel = wieder(ziel); auswahl = wieder(auswahl)
@@ -148,7 +150,7 @@ class Modell(app: Application) : AndroidViewModel(app) {
 
     fun nochmal() {
         val a = AUSSICHTEN.firstOrNull { it.name == ortsname }
-        if (modus == Modus.VIRTUELL && a != null) lade(a.ort, null) else starteLive()
+        if (modus == Modus.VIRTUELL && a != null) lade(a.ort, null, a.name) else starteLive()
     }
 
     fun blickFuer(breite: Int, hoehe: Int, drehung: Int): Blick {

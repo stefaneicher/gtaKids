@@ -62,6 +62,7 @@ class KernTest {
         assertFalse(frei(9000.0, 1500.0))
         assertTrue(frei(9000.0, 3500.0))
         val p = s.panorama()
+        assertArrayEquals(p.horizont, s.panorama(mitBild = false).horizont, 0f)
         assertEquals(11.3, p.horizont[0].toDouble(), 0.5)
         assertEquals(0.0, p.horizont[1800].toDouble(), 0.3)
     }
@@ -110,6 +111,14 @@ class KernTest {
         assertEquals("Gondelbahn", o[1].typ)
         assertEquals(Schwierigkeit.ROT, o[2].schwierigkeit)
         assertEquals(3967.5, Overpass.hoehe("3967,5")!!, 0.0)
+    }
+
+    @Test fun `Gleiche Namen und Aussichtspunkte`() {
+        fun g(id: String, m: Double, h: Double) = Objekt(id, Art.GIPFEL, "Wetterhorn", listOf(nord(m)), h)
+        val daten = listOf(g("klein", 1000.0, 1050.0), g("gross", 15_000.0, 3692.0))
+        assertEquals("gross", Szene.baue(hier, 1002.0, gelaende, daten).suche("Wetterhorn").first().objekt.id)
+        assertEquals(daten[0].linie[0], Szene.aufGipfel(hier, "Wetterhorn", daten))
+        assertEquals(hier, Szene.aufGipfel(hier, "Säntis", daten))
     }
 
     @Test fun `Seil haengt gerade zwischen den Masten`() {

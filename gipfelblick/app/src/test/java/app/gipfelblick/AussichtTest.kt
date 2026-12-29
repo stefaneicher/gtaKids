@@ -31,8 +31,12 @@ class AussichtTest {
         File(RuntimeEnvironment.getApplication().filesDir, "karten").listFiles { f -> f.name.startsWith("o_") }?.forEach { it.copyTo(File(ordner, it.name), true) }
         val g = roh.mitGipfeln(o.objekte)
         println("Hinweis: ${o.hinweis}, Objekte: ${o.objekte.groupingBy { it.art }.eachCount()}")
+        val namen = setOf("Eiger", "Mönch", "Jungfrau", "Männlichen", "Schilthorn", "Wetterhorn", "Schreckhorn", "Finsteraarhorn", "Faulhorn", "Lauterbrunnen Breithorn", "Breithorn")
+        o.objekte.filter { it.art == Art.GIPFEL && it.name in namen }.forEach { println("Karte: ${it.name} ${it.linie[0].lat} ${it.linie[0].lon} ${it.hoehe}") }
+        if (o.hinweis == null) assertTrue("Bahnen und Pisten fehlen", o.objekte.count { it.art == Art.BAHN } > 20 && o.objekte.count { it.art == Art.PISTE } > 50)
+        val ort = Szene.aufGipfel(a.ort, a.name, o.objekte)
         val t = System.nanoTime()
-        val s = Szene.baue(a.ort, g.hoehe(a.ort.lat, a.ort.lon) + 2, g, o.objekte)
+        val s = Szene.baue(ort, g.hoehe(ort.lat, ort.lon) + 2, g, o.objekte)
         println("Szene in ${(System.nanoTime() - t) / 1_000_000} ms, Auge ${s.augHoehe}")
         for (n in listOf("Eiger", "Mönch", "Jungfrau", "Wetterhorn", "Faulhorn", "Schilthorn")) {
             val x = s.suche(n).first { it.objekt.art == Art.GIPFEL }
